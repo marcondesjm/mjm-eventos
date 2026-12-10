@@ -166,6 +166,15 @@ button{min-height:44px}
 .alert{display:flex;gap:12px;background:#FFF4D6;border:1px solid #E8C95A;color:#5C4300;border-radius:14px;padding:13px 14px;margin:10px 0 4px;font-size:14px;line-height:1.5}
 @media(prefers-color-scheme:dark){.alert{background:#2E270E;border-color:#6B5A1A;color:#FFE9A0}}
 .alert b{white-space:nowrap}
+.alert-ico{flex-shrink:0;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;border:1px solid transparent}
+.alert-ico svg{width:32px;height:32px;animation:alertBob 3.2s ease-in-out infinite}
+.alert-ico.rain{background:var(--blue-bg);color:var(--blue);border-color:rgba(29,95,224,.28)}
+.alert-ico.sun{background:var(--amber-bg);color:var(--amber);border-color:rgba(183,121,0,.28)}
+.alert-ico.cold{background:var(--teal-bg);color:var(--teal);border-color:rgba(8,122,103,.28)}
+.alert-body{display:flex;gap:12px;flex:1;min-width:0}
+@keyframes alertBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:480px){.alert{gap:10px}.alert-ico{width:46px;height:46px;border-radius:12px}.alert-ico svg{width:27px;height:27px}.alert-body{gap:8px}}
+@media(prefers-reduced-motion:reduce){.alert-ico svg{animation:none}}
 /* PICKS */
 .section{margin:28px 0 8px}
 .section h2{font-size:24px;letter-spacing:-.02em;margin:0 0 4px;font-weight:900}
@@ -357,7 +366,7 @@ footer a{word-break:break-all}
     <div class="wcard"><div class="d">Sáb · 12 dez</div><div class="t">24° <span style="font-size:16px;color:var(--muted);font-weight:700">/ 21°</span></div><div class="c">Pancadas intermitentes, dia mais fresco do fim de semana.</div><div class="rain">☔ 50–70% · ~2–5 mm</div></div>
     <div class="wcard"><div class="d">Dom · 13 dez</div><div class="t">26° <span style="font-size:16px;color:var(--muted);font-weight:700">/ 22°</span></div><div class="c">Chuva mais constante, principalmente à tarde e à noite.</div><div class="rain">☔ 80% · ~7 mm</div></div>
   </div>
-  <div class="alert" id="weatherAlert"><b id="alertTitle">⚠️ Leva guarda-chuva</b><span id="alertText">O fim de semana inteiro tem previsão de chuva em São José (fonte: Weather.com, consultada em 10/12). Os programas cobertos — Continente Shopping, Itaguaçu, CIC e comedy club — são os planos mais seguros. Saravá e Corrida são ao ar livre: capa de chuva resolve.</span></div>
+  <div class="alert" id="weatherAlert"><span class="alert-ico rain" id="alertIco" role="img" aria-label="Guarda-chuva — previsão de chuva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 1 9.2 9.2c-1.5-1.5-3.1-1.5-4.6 0-1.5-1.5-3.1-1.5-4.6 0-1.5-1.5-3.1-1.5-4.6 0-1.5-1.5-3.1-1.5-4.6 0A9.2 9.2 0 0 1 12 2.8Z"/><path d="M12 12v6a2.7 2.7 0 0 0 5.4 0"/></svg></span><div class="alert-body"><b id="alertTitle">⚠️ Leva guarda-chuva</b><span id="alertText">O fim de semana inteiro tem previsão de chuva em São José (fonte: Weather.com, consultada em 10/12). Os programas cobertos — Continente Shopping, Itaguaçu, CIC e comedy club — são os planos mais seguros. Saravá e Corrida são ao ar livre: capa de chuva resolve.</span></div></div>
 
   <!-- PICKS -->
   <section class="section floripa-block">
@@ -1270,6 +1279,31 @@ footer a{word-break:break-all}
   var alertTitle = document.getElementById('alertTitle');
   var alertText = document.getElementById('alertText');
   var wcards = document.querySelectorAll('.wcard');
+  /* ÍCONE DO ALERTA — combina com a previsão da cidade: chuva → guarda-chuva, frio seco → agasalho, tempo firme → sol */
+  var ALERT_ICONS = {
+    rain: { cls:'rain', label:'Guarda-chuva — previsão de chuva', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 1 9.2 9.2c-1.5-1.5-3.1-1.5-4.6 0-1.5-1.5-3.1-1.5-4.6 0-1.5-1.5-3.1-1.5-4.6 0-1.5-1.5-3.1-1.5-4.6 0A9.2 9.2 0 0 1 12 2.8Z"/><path d="M12 12v6a2.7 2.7 0 0 0 5.4 0"/></svg>' },
+    sun: { cls:'sun', label:'Sol — previsão de tempo firme', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>' },
+    cold: { cls:'cold', label:'Agasalho — previsão de frio', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3.8 20 6.6l-1.9 5.2-2.1-1V20H8v-9.2l-2.1 1L4 6.6l4.5-2.8A3.8 3.8 0 0 0 12 5.6a3.8 3.8 0 0 0 3.5-1.8Z"/><path d="M8.6 3.9 12 7l3.4-3.1"/><path d="M12 7v13"/></svg>' }
+  };
+  function weatherIconKind(data){
+    var maxRain = 0, foundRain = false, minTemp = 99;
+    data.days.forEach(function(d){
+      var ms = String(d[3]).match(/(\d+)\s*%/g);
+      if(ms){ foundRain = true; ms.forEach(function(s){ var v = parseInt(s, 10); if(v > maxRain) maxRain = v; }); }
+      if(d[1] < minTemp) minTemp = d[1];
+    });
+    if(!foundRain || maxRain >= 50) return 'rain';
+    if(minTemp <= 18) return 'cold';
+    return 'sun';
+  }
+  function setAlertIcon(kind){
+    var el = document.getElementById('alertIco');
+    if(!el) return;
+    var ic = ALERT_ICONS[kind] || ALERT_ICONS.rain;
+    el.className = 'alert-ico ' + ic.cls;
+    el.setAttribute('aria-label', ic.label);
+    el.innerHTML = ic.svg;
+  }
   function updateWeather(key){
     var w = key ? CITY_WEATHER[key] : null;
     var data = w || GENERIC_WEATHER;
@@ -1283,6 +1317,7 @@ footer a{word-break:break-all}
     });
     alertTitle.textContent = data.alert[0];
     alertText.textContent = data.alert[1];
+    setAlertIcon(weatherIconKind(data));
     document.querySelector('.weather').setAttribute('aria-label', 'Previsão do tempo para ' + data.label);
   }
   var sourcesList = document.getElementById('sourcesList');
