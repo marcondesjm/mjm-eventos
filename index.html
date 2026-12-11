@@ -390,7 +390,7 @@ footer a{word-break:break-all}
   <section class="locbar" aria-label="Sua localização">
     <div class="locbar-head">
       <strong>📍 Onde você está?</strong>
-      <span id="locStatus">Sem localização, o painel mostra a agenda completa da Grande Florianópolis (São José, Palhoça, Biguaçu e Florianópolis). Se você permitir a detecção e estiver em outra cidade, tudo muda pra ela: a foto da capa vira o cartão-postal de lá (Rio mostra o Cristo, São José mostra a Beira-Mar…), e agenda, previsão do tempo e fontes passam a ser os da sua cidade. Sua localização fica só no seu aparelho — nada é enviado nem salvo.</span>
+      <span id="locStatus">Ao abrir, o painel detecta sua cidade aproximada pela conexão — sem GPS, sem clique e sem digitar — e já mostra a capa, a agenda, a previsão do tempo e as fontes de lá (Rio mostra o Cristo, São José mostra a Beira-Mar…). Se a detecção errar, o que acontece às vezes no celular quando a operadora roteia a conexão por outra cidade, é só tocar em “Detectar minha localização (GPS)” ou digitar sua cidade aqui embaixo: sua escolha tem prioridade e a detecção automática não sobrescreve. A localização exata (GPS) só é usada se você permitir, e nada fica salvo. Se não der pra detectar, o painel mostra a agenda completa da Grande Florianópolis (São José, Palhoça, Biguaçu e Florianópolis).</span>
     </div>
     <div class="locbar-btns">
       <button class="chip" id="btnDetect" type="button">📍 Detectar minha localização (GPS)</button>
@@ -418,7 +418,7 @@ footer a{word-break:break-all}
       </datalist>
       <button class="chip" type="submit">Usar esta cidade</button>
     </form>
-    <p class="loc-hint">Funciona sem GPS e sem permissão: é só digitar (pode ser sem acento — “sao paulo”, “rio”, “floripa” também valem). Cidades com agenda neste fim de semana: Grande Florianópolis, São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Curitiba, Porto Alegre — Brasília, Manaus e Belém já têm capa própria. As distâncias são aproximadas, a partir do centro da cidade.</p>
+    <p class="loc-hint">A detecção automática ao abrir já tenta acertar sua cidade; se ela errar, digitar aqui corrige na hora, sem GPS e sem permissão (pode ser sem acento — “sao paulo”, “rio”, “floripa” também valem). Cidades com agenda neste fim de semana: Grande Florianópolis, São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Curitiba, Porto Alegre — Brasília, Manaus e Belém já têm capa própria. As distâncias são aproximadas, a partir do centro da cidade.</p>
   </section>
 
   <!-- WEATHER -->
@@ -1070,6 +1070,10 @@ footer a{word-break:break-all}
   var btnClearLoc = document.getElementById('btnClearLoc');
   var defaultStatus = locStatus.textContent;
   var userPos = null;
+  /* Escolha manual (GPS, cidade digitada ou Limpar) tem prioridade:
+     se a pessoa usar qualquer uma, a detecção automática por IP,
+     que roda ao abrir a página, não sobrescreve a escolha dela. */
+  var manualLocationChoice = false;
 
   cards.forEach(function(c, i){ c.setAttribute('data-orig', i); });
 
@@ -1257,6 +1261,7 @@ footer a{word-break:break-all}
     return applyHero();
   }
   btnClearLoc.addEventListener('click', function(){
+    manualLocationChoice = true;
     userPos = null;
     var inpC = document.getElementById('locSearchInput'); if(inpC) inpC.value = '';
     locStatus.textContent = defaultStatus;
@@ -1264,6 +1269,7 @@ footer a{word-break:break-all}
     resetCityView();
   });
   btnDetect.addEventListener('click', function(){
+    manualLocationChoice = true;
     if(!('geolocation' in navigator)){
       locStatus.textContent = 'Este navegador não oferece localização por GPS. Sem problema: digita sua cidade no campo aqui embaixo que o painel troca pra ela do mesmo jeito.';
       var inp0 = document.getElementById('locSearchInput'); if(inp0) inp0.focus();
@@ -1335,6 +1341,7 @@ footer a{word-break:break-all}
       e.preventDefault();
       var raw = locSearchInput.value.trim();
       if(!raw){ locSearchInput.focus(); return; }
+      manualLocationChoice = true;
       var prof = findTypedCity(raw);
       if(!prof){
         locStatus.textContent = 'Não achei “' + raw + '” nas cidades do painel. Digita uma destas: São José, Florianópolis, São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Curitiba, Porto Alegre, Brasília, Manaus ou Belém — pode ser sem acento, e “rio”, “floripa”, “bh” e “poa” também funcionam.';
@@ -1700,6 +1707,67 @@ footer a{word-break:break-all}
     updateSEOMeta(CITY_DATA[map.agenda].label);
     return 'a foto da capa, a agenda, a previsão do tempo e as fontes abaixo agora são de ' + CITY_DATA[map.agenda].label + '.';
   }
+
+  /* ===== DETECÇÃO AUTOMÁTICA POR IP (ao abrir, sem clique) =====
+     Descobre a cidade aproximada da conexão e já mostra o painel dela,
+     reaproveitando a mesma troca de cidade do GPS e da cidade digitada.
+     Se falhar, demorar ou a pessoa estiver longe de todas as cidades
+     com agenda, fica o padrão (Grande Florianópolis), sem erro na tela.
+     A escolha manual (GPS/digitada/Limpar) sempre tem prioridade. */
+  function fetchJSONWithTimeout(url, ms){
+    if(!window.fetch) return Promise.reject(new Error('sem fetch'));
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function(r){
+      if(timer) clearTimeout(timer);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function autoDetectCityByIP(){
+    if(manualLocationChoice || userPos || !window.fetch) return;
+    var services = [
+      { url: 'https://ipwho.is/', pick: function(d){
+          return (d && d.success !== false) ? { lat: parseFloat(d.latitude), lng: parseFloat(d.longitude) } : null;
+        } },
+      { url: 'https://ipapi.co/json/', pick: function(d){
+          return (d && !d.error) ? { lat: parseFloat(d.latitude), lng: parseFloat(d.longitude) } : null;
+        } }
+    ];
+    function tryService(i){
+      if(i >= services.length) return; /* nenhum respondeu: mantém o padrão */
+      fetchJSONWithTimeout(services[i].url, 2500).then(function(data){
+        var pos = services[i].pick(data);
+        if(!pos || isNaN(pos.lat) || isNaN(pos.lng)){ tryService(i + 1); return; }
+        applyAutoDetected(pos);
+      }).catch(function(){ tryService(i + 1); });
+    }
+    function applyAutoDetected(pos){
+      /* A pessoa pode ter escolhido manualmente enquanto a busca rodava */
+      if(manualLocationChoice || userPos) return;
+      var best = null, bestDist = Infinity;
+      heroProfiles.forEach(function(p){
+        var d = haversine(pos.lat, pos.lng, p.lat, p.lng);
+        if(d < bestDist){ bestDist = d; best = p; }
+      });
+      /* Longe de todas as cidades com agenda (ou perto só de uma sem
+         agenda cadastrada, como Brasília/Manaus/Belém): mantém o
+         padrão da Grande Florianópolis, sem trocar nada. O limite de
+         350 km é o mesmo que a capa usa pra trocar de cartão-postal. */
+      if(!best || bestDist > 350 || !PROFILE_CITY[best.id] || !PROFILE_CITY[best.id].agenda) return;
+      userPos = { lat: pos.lat, lng: pos.lng, autoIP: true };
+      var heroHit = applyLocation();
+      var cityMsg = applyCityForLocation(heroHit);
+      locStatus.textContent = '📍 Detectamos que você está perto de ' + best.city + ' — ' + best.uf
+        + ' (cidade aproximada, detectada pela sua conexão ao abrir a página, sem GPS): ' + cityMsg
+        + ' Se não for aí, toque em “Detectar minha localização (GPS)” ou digite sua cidade aqui embaixo — sua escolha vale na hora e a detecção automática não sobrescreve. Nada fica salvo.';
+    }
+    tryService(0);
+  }
+  autoDetectCityByIP();
 
   /* ===== PIX ===== */
   var btnPix = document.getElementById('btnPix');
