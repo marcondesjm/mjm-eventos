@@ -1299,7 +1299,7 @@ footer a{word-break:break-all}
     document.getElementById('praiasStripTitle').textContent=conf[2];
   }
   function applyHero(){
-    if(!userPos){
+    if(!userPos){ updatePraiasStrip(null);
       if(currentHeroId !== 'default'){
         currentHeroId = 'default';
         swapHeroImage(heroDefault.src, heroDefault.alt);
