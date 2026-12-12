@@ -103,7 +103,13 @@ const BEACH_EVENTS={"florianopolis": [{"t": "REFIT Summer — beach tennis", "wh
       +'<p class="beach-struct">🧭 '+b.struct+'</p>'
       +'<div class="beach-actions"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lng+'">Como chegar</a></div>'
       +'</div></article>').join('');
-    const evs=BEACH_EVENTS[city]||[];
+    const hoje=new Date(); hoje.setHours(0,0,0,0);
+    const evs=(BEACH_EVENTS[city]||[]).filter(e=>{
+      const datas=[...e.when.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)];
+      if(!datas.length) return true;
+      const ultima=datas[datas.length-1];
+      return new Date(+ultima[3],+ultima[2]-1,+ultima[1])>=hoje;
+    });
     document.getElementById('eventsList').innerHTML=evs.length
       ? evs.map(e=>'<div class="event"><strong>'+e.t+'</strong> — '+e.when+' · '+e.where+(e.url?' · <a href="'+e.url+'" target="_blank" rel="noopener">fonte</a>':'')+'</div>').join('')
       : '<p>A programação confirmada do verão nesta cidade entra aqui na próxima coleta. Enquanto isso, escolhe a praia aí em cima e bora pro mar. 🏖️</p>';
