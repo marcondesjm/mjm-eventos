@@ -495,17 +495,6 @@ a.btn.btn-link{
     <button type="button" data-strip="2" aria-label="Mostrar faixa anuncie aqui"></button>
   </div>
   </div>
-  <script>
-  (function(){
-    var box=document.getElementById('stripRotator'); if(!box) return;
-    var strips=box.querySelectorAll('.praias-strip'), dots=box.querySelectorAll('.strip-dots button'), i=0, timer=null;
-    function show(n){ i=n%strips.length; if(strips[0].style.display==='none') i=1; strips.forEach(function(el,k){el.classList.toggle('on',k===i)}); dots.forEach(function(el,k){el.classList.toggle('on',k===i)}); }
-    function play(){ stop(); timer=setInterval(function(){show(i+1)},4000); }
-    function stop(){ if(timer) clearInterval(timer); timer=null; }
-    dots.forEach(function(d){ d.addEventListener('click',function(){ stop(); show(+d.dataset.strip); play(); }); });
-    play();
-  })();
-  </script>
 
   <!-- LOCATION -->
   <button class="loc-mini" id="locMini" type="button" aria-haspopup="dialog">
@@ -599,6 +588,41 @@ a.btn.btn-link{
   <button class="plan-mini" id="planMini" type="button" aria-haspopup="dialog">
     <span id="planMiniTxt">✦ Meu roteiro do fim de semana · 0 eventos</span><b>Abrir</b>
   </button>
+  <div class="strip-rotator" id="stripRotator2">
+  <a class="praias-strip on" id="praiasStrip2" href="/praias.html?cidade=florianopolis" aria-label="Praias: condição do mar ao vivo e eventos do verão">
+    <span class="praias-strip-tag" id="praiasStripTag2">🏖️ Verão em Floripa</span>
+    <span class="praias-strip-txt"><strong id="praiasStripTitle2">Qual praia hoje?</strong> Condição do mar ao vivo, clima de cada praia e eventos da temporada.</span>
+    <span class="praias-strip-cta">Ver as praias →</span>
+  </a>
+
+  <!-- INSTAGRAM STRIP -->
+  <a class="praias-strip" href="https://www.instagram.com/marcondes.machado.oficial/" target="_blank" rel="noopener" aria-label="Siga a MJM Digital no Instagram" style="background:linear-gradient(120deg,#7b1fa2,#e1306c,#f77737)">
+    <span class="praias-strip-tag">📸 Instagram</span>
+    <span class="praias-strip-txt"><strong>MJM Digital</strong> — construção de sites e apps, criação de vídeos e divulgação. Siga no Instagram.</span>
+    <span class="praias-strip-cta">@marcondes.machado.oficial →</span>
+  </a>
+  <a class="praias-strip" href="https://wa.me/5548996029392?text=Quero%20anunciar%20no%20MJM%20Eventos" target="_blank" rel="noopener" aria-label="Anuncie no MJM Eventos pelo WhatsApp" style="background:linear-gradient(120deg,#041137,#0B2A6B);border-style:dashed">
+    <span class="praias-strip-tag">📣 Anuncie aqui</span>
+    <span class="praias-strip-txt"><strong>Seu anúncio pode ficar aqui</strong> e aparecer pra quem procura rolê na cidade.</span>
+    <span class="praias-strip-cta">Contratar espaço →</span>
+  </a>
+  <div class="strip-dots" role="tablist" aria-label="Alternar faixa">
+    <button type="button" class="on" data-strip="0" aria-label="Mostrar faixa das praias"></button>
+    <button type="button" data-strip="1" aria-label="Mostrar faixa do Instagram"></button>
+    <button type="button" data-strip="2" aria-label="Mostrar faixa anuncie aqui"></button>
+  </div>
+  </div>
+  <script>
+  (function(){
+    document.querySelectorAll('.strip-rotator').forEach(function(box){
+      var strips=box.querySelectorAll('.praias-strip'), dots=box.querySelectorAll('.strip-dots button'), i=0, timer=null;
+      function show(n){ i=n%strips.length; if(strips[0].style.display==='none' && i===0) i=1%strips.length; strips.forEach(function(el,k){el.classList.toggle('on',k===i)}); dots.forEach(function(el,k){el.classList.toggle('on',k===i)}); }
+      function play(){ if(timer) clearInterval(timer); timer=setInterval(function(){show(i+1)},4000); }
+      dots.forEach(function(d){ d.addEventListener('click',function(){ show(+d.dataset.strip); play(); }); });
+      play();
+    });
+  })();
+  </script>
   <div class="plan-modal" id="planModal" role="dialog" aria-modal="true" aria-label="Meu roteiro">
   <section class="planbox" id="meu-roteiro" aria-live="polite" style="margin:16px 0 4px;scroll-margin-top:12px">
     <button class="loc-close" id="planClose" type="button" aria-label="Fechar">✕</button>
@@ -1447,12 +1471,14 @@ a.btn.btn-link{
   function updatePraiasStrip(profileId){
     var strip=document.getElementById('praiasStrip'); if(!strip) return;
     var conf=PRAIAS_CITY[profileId];
-    if(!conf && profileId){ strip.style.display='none'; return; }
+    var strip2=document.getElementById('praiasStrip2');
+    if(!conf && profileId){ strip.style.display='none'; if(strip2) strip2.style.display='none'; return; }
     if(!conf) conf=PRAIAS_CITY['florianopolis'];
     strip.style.display='';
     strip.href='/praias.html?cidade='+conf[0];
     document.getElementById('praiasStripTag').textContent=conf[1];
     document.getElementById('praiasStripTitle').textContent=conf[2];
+    if(strip2){ strip2.style.display=''; strip2.href=strip.href; document.getElementById('praiasStripTag2').textContent=conf[1]; document.getElementById('praiasStripTitle2').textContent=conf[2]; }
   }
   function freshSub(text){
     var now=new Date();
