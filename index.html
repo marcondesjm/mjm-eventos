@@ -368,17 +368,6 @@ footer a{word-break:break-all}
 <div class="wrap">
 
   <!-- MY PLAN — no topo da página, logo abaixo da capa -->
-  <section class="planbox" id="meu-roteiro" aria-live="polite" style="margin:16px 0 4px;scroll-margin-top:12px">
-    <h2>✦ Meu roteiro do fim de semana <span id="planCountTop" style="background:#D2FF00;color:#0B1B2E;border-radius:999px;padding:2px 10px;font-size:14px;vertical-align:2px">0</span></h2>
-    <p>Toca em “+ Meu roteiro” nos cards que te interessarem — cada evento entra aqui com alarme <strong style="color:#D2FF00">2 horas antes</strong> enquanto a página estiver aberta. E pra não depender da página aberta, manda o roteiro pra <strong style="color:#D2FF00">agenda do celular</strong>: ela avisa sozinha, mesmo com a página fechada.</p>
-    <div id="planEmpty" class="none">Ainda vazio — é aqui no topo que ele fica. Desce até os eventos, toca em “+ Meu roteiro” nos que você quer e eles aparecem nesta lista, com o botão pra agendar na agenda do celular.</div>
-    <ul id="planList"></ul>
-    <div id="planActions" class="plan-actions hidden">
-      <button class="btn btn-lime" id="btnIcsAll" type="button">📅 Agendar roteiro na agenda do celular</button>
-      <button class="btn btn-ghost-light" id="btnPlanView2" type="button">✦ Ver e agendar evento por evento</button>
-    </div>
-    <div id="planNote" class="plan-note hidden">O botão verde baixa um arquivo <strong>.ics</strong> com todos os eventos do roteiro e o lembrete de 2 horas antes em cada um — é só abrir o arquivo e confirmar no Google Agenda, na agenda do Samsung ou no Calendário do iPhone. Pra um evento só, toca em “Ver e agendar evento por evento”: lá tem o botão direto do <strong>Google Agenda</strong> e o da agenda do celular em cada item.</div>
-  </section>
 
 
   <!-- INSTALL APP -->
@@ -468,6 +457,25 @@ footer a{word-break:break-all}
         </div>
       </article>
     </div>
+  </section>
+
+
+  <section class="section hidden" id="cityPicks">
+    <h2>Se só der pra escolher 3</h2>
+    <p class="lead" id="cityPicksLead">Um de cada clima: o rolê grande, o gratuito e um pra fechar o fim de semana.</p>
+    <div class="picks" id="cityPicksGrid"></div>
+  </section>
+
+  <section class="planbox" id="meu-roteiro" aria-live="polite" style="margin:16px 0 4px;scroll-margin-top:12px">
+    <h2>✦ Meu roteiro do fim de semana <span id="planCountTop" style="background:#D2FF00;color:#0B1B2E;border-radius:999px;padding:2px 10px;font-size:14px;vertical-align:2px">0</span></h2>
+    <p>Toca em “+ Meu roteiro” nos cards que te interessarem — cada evento entra aqui com alarme <strong style="color:#D2FF00">2 horas antes</strong> enquanto a página estiver aberta. E pra não depender da página aberta, manda o roteiro pra <strong style="color:#D2FF00">agenda do celular</strong>: ela avisa sozinha, mesmo com a página fechada.</p>
+    <div id="planEmpty" class="none">Ainda vazio — ele fica aqui, logo abaixo dos destaques. Desce até os eventos, toca em “+ Meu roteiro” nos que você quer e eles aparecem nesta lista, com o botão pra agendar na agenda do celular.</div>
+    <ul id="planList"></ul>
+    <div id="planActions" class="plan-actions hidden">
+      <button class="btn btn-lime" id="btnIcsAll" type="button">📅 Agendar roteiro na agenda do celular</button>
+      <button class="btn btn-ghost-light" id="btnPlanView2" type="button">✦ Ver e agendar evento por evento</button>
+    </div>
+    <div id="planNote" class="plan-note hidden">O botão verde baixa um arquivo <strong>.ics</strong> com todos os eventos do roteiro e o lembrete de 2 horas antes em cada um — é só abrir o arquivo e confirmar no Google Agenda, na agenda do Samsung ou no Calendário do iPhone. Pra um evento só, toca em “Ver e agendar evento por evento”: lá tem o botão direto do <strong>Google Agenda</strong> e o da agenda do celular em cada item.</div>
   </section>
 
   <!-- FILTERS -->
@@ -697,11 +705,6 @@ footer a{word-break:break-all}
   </section>
 
   <!-- CITY PICKS (destaques da cidade detectada/digitada) -->
-  <section class="section hidden" id="cityPicks">
-    <h2>Se só der pra escolher 3</h2>
-    <p class="lead" id="cityPicksLead">Um de cada clima: o rolê grande, o gratuito e um pra fechar o fim de semana.</p>
-    <div class="picks" id="cityPicksGrid"></div>
-  </section>
 
   <!-- CITY AGENDA (outras cidades, via localização) -->
   <section id="agendaCidade" class="hidden">
