@@ -376,6 +376,14 @@ footer a{word-break:break-all}
 .praias-strip-tag{background:#D2FF00;color:#041137;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .praias-strip-txt{flex:1;min-width:200px}
 .praias-strip-cta{font-weight:900;color:#D2FF00;white-space:nowrap}
+.strip-rotator{position:relative}
+.strip-rotator .praias-strip{display:none}
+.strip-rotator .praias-strip.on{display:flex;animation:stripIn .45s ease}
+@keyframes stripIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.strip-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.strip-dots button{width:26px;height:6px;border-radius:999px;border:0;background:rgba(244,248,255,.28);cursor:pointer;padding:0}
+.strip-dots button.on{background:#D2FF00}
+
 
 .loc-mini{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 4px;padding:12px 16px;border-radius:999px;border:1px solid rgba(35,100,245,.65);background:linear-gradient(135deg,#0B2A6B,#123A8F);color:#F4F8FF;font:inherit;font-weight:800;cursor:pointer;text-align:left}
 .loc-mini span{flex:1}
@@ -462,8 +470,9 @@ a.btn.btn-link{
   <!-- MY PLAN — no topo da página, logo abaixo da capa -->
 
 
-  <!-- PRAIAS STRIP -->
-  <a class="praias-strip" id="praiasStrip" href="/praias.html?cidade=florianopolis" aria-label="Praias: condição do mar ao vivo e eventos do verão">
+  <!-- FAIXAS ROTATIVAS: PRAIAS / INSTAGRAM -->
+  <div class="strip-rotator" id="stripRotator">
+  <a class="praias-strip on" id="praiasStrip" href="/praias.html?cidade=florianopolis" aria-label="Praias: condição do mar ao vivo e eventos do verão">
     <span class="praias-strip-tag" id="praiasStripTag">🏖️ Verão em Floripa</span>
     <span class="praias-strip-txt"><strong id="praiasStripTitle">Qual praia hoje?</strong> Condição do mar ao vivo, clima de cada praia e eventos da temporada.</span>
     <span class="praias-strip-cta">Ver as praias →</span>
@@ -475,6 +484,24 @@ a.btn.btn-link{
     <span class="praias-strip-txt"><strong>Siga a MJM Digital</strong> e veja os rolês do fim de semana no feed e nos Stories.</span>
     <span class="praias-strip-cta">@marcondes.machado.oficial →</span>
   </a>
+  <div class="strip-dots" role="tablist" aria-label="Alternar faixa">
+    <button type="button" class="on" data-strip="0" aria-label="Mostrar faixa das praias"></button>
+    <button type="button" data-strip="1" aria-label="Mostrar faixa do Instagram"></button>
+  </div>
+  </div>
+  <script>
+  (function(){
+    var box=document.getElementById('stripRotator'); if(!box) return;
+    var strips=box.querySelectorAll('.praias-strip'), dots=box.querySelectorAll('.strip-dots button'), i=0, timer=null;
+    function show(n){ i=n%strips.length; if(strips[0].style.display==='none') i=1; strips.forEach(function(el,k){el.classList.toggle('on',k===i)}); dots.forEach(function(el,k){el.classList.toggle('on',k===i)}); }
+    function play(){ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer=setInterval(function(){show(i+1)},4500); }
+    function stop(){ if(timer) clearInterval(timer); timer=null; }
+    dots.forEach(function(d){ d.addEventListener('click',function(){ stop(); show(+d.dataset.strip); play(); }); });
+    box.addEventListener('mouseenter',stop); box.addEventListener('mouseleave',play);
+    box.addEventListener('touchstart',stop,{passive:true});
+    play();
+  })();
+  </script>
 
   <!-- LOCATION -->
   <button class="loc-mini" id="locMini" type="button" aria-haspopup="dialog">
