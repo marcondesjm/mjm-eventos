@@ -253,6 +253,9 @@ button{min-height:44px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:720px){.cols{grid-template-columns:1fr}}
 .mini{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mini[data-city]{cursor:pointer;transition:border-color .2s,transform .2s}
+.mini[data-city]:hover,.mini[data-city]:focus{border-color:#D2FF00;transform:translateY(-2px);outline:none}
+.mini-cta{display:inline-block;margin-top:10px;color:#D2FF00;font-weight:800;font-size:14px}
 .mini h4{margin:0 0 6px;font-size:16px}
 .mini p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
 /* SUPPORTERS */
@@ -763,17 +766,17 @@ footer a{word-break:break-all}
   <!-- AGENDA NACIONAL — SEO / BRASIL -->
   <section class="section" id="agenda-brasil" aria-label="Eventos do fim de semana no Brasil">
     <h2>O que fazer neste fim de semana no Brasil</h2>
-    <p class="lead">Shows, festivais, teatro, feiras, corais de Natal, esporte e eventos gratuitos — de sexta a domingo, em capitais e cidades de todas as regiões do país. Toque em “Detectar minha localização” no topo e o painel troca capa, agenda, previsão do tempo e fontes para a sua cidade. Sem localização, você vê a agenda completa da Grande Florianópolis.</p>
+    <p class="lead">Shows, festivais, teatro, feiras, corais de Natal, esporte e eventos gratuitos — de sexta a domingo, em capitais e cidades de todas as regiões do país. Toque numa cidade abaixo — ou em “Detectar minha localização” no topo — e o painel troca capa, agenda, previsão do tempo e fontes para ela. Sem localização, você vê a agenda completa da Grande Florianópolis.</p>
     <div class="brasil-grid">
-      <article class="mini"><span class="tag tag-blue">Sudeste</span><h3>São Paulo — SP</h3><p>Djavan no Pacaembu, Claudia Leitte, o musical Tarsila no Theatro Municipal e coral de Natal gratuito na Avenida Paulista.</p></article>
-      <article class="mini"><span class="tag tag-blue">Sudeste</span><h3>Rio de Janeiro — RJ</h3><p>Kid Abelha na Gávea, Ponto de Equilíbrio no Circo Voador, Roberto Menescal grátis no Arte Sesc e a final da Copa do Mundo de Vela na Baía de Guanabara.</p></article>
-      <article class="mini"><span class="tag tag-blue">Sudeste</span><h3>Belo Horizonte — MG</h3><p>Natal da Mineiridade na Praça da Liberdade, Último Rock do Ano com Paulo Ricardo e oficinas gratuitas nos museus do Centro.</p></article>
-      <article class="mini"><span class="tag tag-amber">Nordeste</span><h3>Salvador — BA</h3><p>Natal de Salvador no Centro Histórico e no Pelourinho: Cortejo das Estrelas Guias, Casa do Papai Noel e túnel de luz da Rua Chile.</p></article>
-      <article class="mini"><span class="tag tag-amber">Nordeste</span><h3>Recife — PE</h3><p>FLUP PE gratuita no Coque, passeios gratuitos do Olha! Recife pelo Natal e Xande de Pilares com Revelação no Classic Hall.</p></article>
-      <article class="mini"><span class="tag tag-amber">Nordeste</span><h3>Fortaleza — CE</h3><p>Paralamas do Sucesso e Guilherme Arantes na Arena RioMar, Coral da Luz na Praça do Ferreira e cinema gratuito na CAIXA Cultural.</p></article>
-      <article class="mini"><span class="tag tag-teal">Sul</span><h3>Florianópolis e São José — SC</h3><p>Festival Saravá com Caetano Veloso e Seu Jorge, Desfile de Natal gratuito na Beira-Mar Norte no sábado às 20h, Corrida Magia do Natal na Beira-Mar de São José e corais gratuitos no Continente Shopping.</p></article>
-      <article class="mini"><span class="tag tag-teal">Sul</span><h3>Curitiba — PR</h3><p>Coral do Palácio Avenida nas três noites, Fábrica de Emoções na Praça Santos Andrade e roda-gigante gratuita na Rua XV.</p></article>
-      <article class="mini"><span class="tag tag-teal">Sul</span><h3>Porto Alegre — RS</h3><p>Rap In Cena no Parque Harmonia com Filipe Ret e Matuê, Roberto Carlos, Warung Tour e o Natal do Porto Alegre Encantada.</p></article>
+      <article class="mini" data-city="sao-paulo" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-blue">Sudeste</span><h3>São Paulo — SP</h3><p>Djavan no Pacaembu, Claudia Leitte, o musical Tarsila no Theatro Municipal e coral de Natal gratuito na Avenida Paulista.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="rio" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-blue">Sudeste</span><h3>Rio de Janeiro — RJ</h3><p>Kid Abelha na Gávea, Ponto de Equilíbrio no Circo Voador, Roberto Menescal grátis no Arte Sesc e a final da Copa do Mundo de Vela na Baía de Guanabara.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="belo-horizonte" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-blue">Sudeste</span><h3>Belo Horizonte — MG</h3><p>Natal da Mineiridade na Praça da Liberdade, Último Rock do Ano com Paulo Ricardo e oficinas gratuitas nos museus do Centro.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="salvador" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-amber">Nordeste</span><h3>Salvador — BA</h3><p>Natal de Salvador no Centro Histórico e no Pelourinho: Cortejo das Estrelas Guias, Casa do Papai Noel e túnel de luz da Rua Chile.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="recife" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-amber">Nordeste</span><h3>Recife — PE</h3><p>FLUP PE gratuita no Coque, passeios gratuitos do Olha! Recife pelo Natal e Xande de Pilares com Revelação no Classic Hall.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="fortaleza" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-amber">Nordeste</span><h3>Fortaleza — CE</h3><p>Paralamas do Sucesso e Guilherme Arantes na Arena RioMar, Coral da Luz na Praça do Ferreira e cinema gratuito na CAIXA Cultural.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="florianopolis" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-teal">Sul</span><h3>Florianópolis e São José — SC</h3><p>Festival Saravá com Caetano Veloso e Seu Jorge, Desfile de Natal gratuito na Beira-Mar Norte no sábado às 20h, Corrida Magia do Natal na Beira-Mar de São José e corais gratuitos no Continente Shopping.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="curitiba" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-teal">Sul</span><h3>Curitiba — PR</h3><p>Coral do Palácio Avenida nas três noites, Fábrica de Emoções na Praça Santos Andrade e roda-gigante gratuita na Rua XV.</p><span class="mini-cta">Ver a agenda →</span></article>
+      <article class="mini" data-city="porto-alegre" role="button" tabindex="0" aria-label="Ver a agenda desta cidade"><span class="tag tag-teal">Sul</span><h3>Porto Alegre — RS</h3><p>Rap In Cena no Parque Harmonia com Filipe Ret e Matuê, Roberto Carlos, Warung Tour e o Natal do Porto Alegre Encantada.</p><span class="mini-cta">Ver a agenda →</span></article>
     </div>
     <p class="city-note">A agenda também chega a Brasília — DF, Manaus — AM e Belém — PA com capa e cartão-postal próprios, e é atualizada toda semana com o próximo fim de semana: novas datas, novos eventos e previsão do tempo conferida para cada cidade.</p>
   </section>
@@ -1895,6 +1898,26 @@ footer a{word-break:break-all}
     updateSEOMeta(CITY_DATA[map.agenda].label);
     return 'a foto da capa, a agenda, a previsão do tempo e as fontes abaixo agora são de ' + CITY_DATA[map.agenda].label + '.';
   }
+
+
+  /* ===== CARDS DE CIDADE CLICÁVEIS (seção Brasil) ===== */
+  document.querySelectorAll('.mini[data-city]').forEach(function(card){
+    function go(){
+      var prof = null;
+      heroProfiles.forEach(function(pr){ if(pr.id === card.getAttribute('data-city')) prof = pr; });
+      if(!prof) return;
+      manualLocationChoice = true;
+      userPos = { lat: prof.lat, lng: prof.lng, typed: true };
+      var heroHit = applyLocation();
+      var cityMsg = applyCityForLocation(heroHit);
+      locStatus.textContent = '📍 Cidade definida: ' + prof.city + ' — ' + prof.uf + ': ' + cityMsg;
+      var city = document.getElementById('cityPicks');
+      var target = (city && !city.classList.contains('hidden')) ? city : document.getElementById('destaques');
+      if(target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+  });
 
   /* ===== DETECÇÃO AUTOMÁTICA POR IP (ao abrir, sem clique) =====
      Descobre a cidade aproximada da conexão e já mostra o painel dela,
