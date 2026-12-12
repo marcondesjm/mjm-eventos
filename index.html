@@ -355,6 +355,20 @@ footer a{word-break:break-all}
 .install-steps{margin-top:10px;font-size:14px;line-height:1.6;color:var(--muted)}
 .install-steps strong{color:var(--ink)}
 .install-steps ol{margin:6px 0 0;padding-left:20px}
+
+/* Capa flexível: cresce com o conteúdo, nunca corta o título */
+.hero{min-height:480px;display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-content{position:relative;left:auto;right:auto;bottom:auto;width:100%;padding-top:72px}
+@media(max-width:640px){
+  .hero{min-height:660px}
+  .hero img{height:100%}
+  .hero h1{font-size:42px}
+  .hero p{font-size:15px}
+  .hero-chips span{font-size:12px;padding:6px 10px}
+  .hero-cta{font-size:15px;padding:12px 20px}
+  .hero-photo{font-size:11px;max-width:62%}
+}
 </style>
 </head>
 <body>
