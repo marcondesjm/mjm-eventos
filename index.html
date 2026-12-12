@@ -390,7 +390,7 @@ footer a{word-break:break-all}
   <section class="locbar" aria-label="Sua localização">
     <div class="locbar-head">
       <strong>📍 Onde você está?</strong>
-      <span id="locStatus">Ao abrir, o painel detecta sua cidade aproximada pela conexão — sem GPS, sem clique e sem digitar — e já mostra a capa, a agenda, a previsão do tempo e as fontes de lá (Rio mostra o Cristo, São José mostra a Beira-Mar…). Se a detecção errar, o que acontece às vezes no celular quando a operadora roteia a conexão por outra cidade, é só tocar em “Detectar minha localização (GPS)” ou digitar sua cidade aqui embaixo: sua escolha tem prioridade e a detecção automática não sobrescreve. A localização exata (GPS) só é usada se você permitir, e nada fica salvo. Se não der pra detectar, o painel mostra a agenda completa da Grande Florianópolis (São José, Palhoça, Biguaçu e Florianópolis).</span>
+      <span id="locStatus">Detectamos sua cidade pela conexão e mostramos a agenda de lá. Errou? Usa o GPS ou digita sua cidade abaixo — sua escolha vale mais. Nada fica salvo.</span>
     </div>
     <div class="locbar-btns">
       <button class="chip" id="btnDetect" type="button">📍 Detectar minha localização (GPS)</button>
@@ -418,7 +418,7 @@ footer a{word-break:break-all}
       </datalist>
       <button class="chip" type="submit">Usar esta cidade</button>
     </form>
-    <p class="loc-hint">A detecção automática ao abrir já tenta acertar sua cidade; se ela errar, digitar aqui corrige na hora, sem GPS e sem permissão (pode ser sem acento — “sao paulo”, “rio”, “floripa” também valem). Cidades com agenda neste fim de semana: Grande Florianópolis, São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Recife, Fortaleza, Curitiba, Porto Alegre — Brasília, Manaus e Belém já têm capa própria. As distâncias são aproximadas, a partir do centro da cidade.</p>
+    <p class="loc-hint">Pode digitar sem acento (“rio”, “floripa”, “sao paulo”). Agenda completa: Grande Florianópolis, São Paulo, Rio, BH, Salvador, Recife, Fortaleza, Curitiba e Porto Alegre.</p>
   </section>
 
   <!-- WEATHER -->
@@ -1867,9 +1867,9 @@ footer a{word-break:break-all}
       userPos = { lat: pos.lat, lng: pos.lng, autoIP: true };
       var heroHit = applyLocation();
       var cityMsg = applyCityForLocation(heroHit);
-      locStatus.textContent = '📍 Detectamos que você está perto de ' + best.city + ' — ' + best.uf
-        + ' (cidade aproximada, detectada pela sua conexão ao abrir a página, sem GPS): ' + cityMsg
-        + ' Se não for aí, toque em “Detectar minha localização (GPS)” ou digite sua cidade aqui embaixo — sua escolha vale na hora e a detecção automática não sobrescreve. Nada fica salvo.';
+      locStatus.textContent = '📍 Você está perto de ' + best.city + ' — ' + best.uf
+        + ' (detectado pela conexão): ' + cityMsg
+        + ' Não é aí? Usa o GPS ou digita sua cidade abaixo. Nada fica salvo.';
     }
     tryService(0);
   }
