@@ -2301,10 +2301,16 @@ footer a{word-break:break-all}
     }).catch(function(){return null;}));
   }
   function getSeq(keys){
-    var out=[];
-    return keys.reduce(function(p,k){
+    var out=new Array(keys.length);
+    var batches=[];
+    for(var i=0;i<keys.length;i+=6) batches.push(i);
+    return batches.reduce(function(p,start){
       return p.then(function(){
-        return new Promise(function(res){setTimeout(res,140);}).then(function(){return get(k);}).then(function(v){out.push(v);});
+        return new Promise(function(res){setTimeout(res,160);}).then(function(){
+          return Promise.all(keys.slice(start,start+6).map(function(k,j){
+            return get(k).then(function(v){out[start+j]=v;});
+          }));
+        });
       });
     },Promise.resolve()).then(function(){return out;});
   }
