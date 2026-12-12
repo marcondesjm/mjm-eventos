@@ -494,11 +494,9 @@ a.btn.btn-link{
     var box=document.getElementById('stripRotator'); if(!box) return;
     var strips=box.querySelectorAll('.praias-strip'), dots=box.querySelectorAll('.strip-dots button'), i=0, timer=null;
     function show(n){ i=n%strips.length; if(strips[0].style.display==='none') i=1; strips.forEach(function(el,k){el.classList.toggle('on',k===i)}); dots.forEach(function(el,k){el.classList.toggle('on',k===i)}); }
-    function play(){ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer=setInterval(function(){show(i+1)},4500); }
+    function play(){ stop(); timer=setInterval(function(){show(i+1)},4000); }
     function stop(){ if(timer) clearInterval(timer); timer=null; }
     dots.forEach(function(d){ d.addEventListener('click',function(){ stop(); show(+d.dataset.strip); play(); }); });
-    box.addEventListener('mouseenter',stop); box.addEventListener('mouseleave',play);
-    box.addEventListener('touchstart',stop,{passive:true});
     play();
   })();
   </script>
