@@ -2545,11 +2545,11 @@ footer a{word-break:break-all}
       var srcTop=topFrom(chKeys,CH,vals.slice(2),true);
       function paint(cityTop){
         var hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-        el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' pessoas acessaram</strong> desde 12/12/2026'
+        el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' pessoas acessaram</strong>'
           +(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')
           +(srcTop?'<br>Vieram de: '+srcTop:'')
           +(cityTop?'<br>Acessaram de: '+cityTop:'')
-          +'<br><span style="opacity:.75">Atualizado às '+hora+' · atualiza sozinho a cada 45s</span>';
+          +'<br><span style="opacity:.75">Contando desde 12/12/2026 · atualizado às '+hora+' · atualiza sozinho a cada 45s</span>';
         el.hidden=false;
       }
       paint('');
