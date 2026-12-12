@@ -3,50 +3,44 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Praias de Florianópolis — Qual praia hoje? | MJM Eventos</title>
-<meta name="description" content="Qual praia de Florianópolis tá boa hoje? Condição do mar, vento, eventos de verão e estrutura de Jurerê, Canasvieiras, Ingleses, Mole, Joaquina, Campeche e mais."/>
-<link rel="canonical" href="https://praias.mjm-digital.site/"/>
-<meta property="og:title" content="Praias de Florianópolis — Qual praia hoje?"/>
-<meta property="og:description" content="Condição do mar, eventos de verão e as melhores praias da Ilha num lugar só."/>
-<meta property="og:type" content="website"/>
+<title>Praias do Brasil — Qual praia hoje? | MJM Eventos</title>
+<meta name="description" content="Qual praia tá boa hoje? Condição do mar ao vivo, clima de cada praia e eventos do verão em Florianópolis, Rio, Salvador, Recife, Fortaleza e nos litorais paulista e paranaense."/>
 <style>
-:root{--navy:#041137;--lime:#D2FF00;--ice:#F4F8FF;--blue:#2364F5}
+:root{--navy:#041137;--lime:#D2FF00;--ice:#F4F8FF}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--navy);color:var(--ice)}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .top a{color:var(--lime);font-weight:800;text-decoration:none}
 h1{font-size:clamp(34px,7vw,56px);line-height:1.05;margin:18px 0 8px}
 .sub{font-size:17px;opacity:.92;max-width:640px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.filters button{border:2px solid rgba(244,248,255,.35);background:transparent;color:var(--ice);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer}
-.filters button.on{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.cities,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.cities button,.filters button{border:2px solid rgba(244,248,255,.35);background:transparent;color:var(--ice);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer}
+.cities button.on,.filters button.on{background:var(--lime);color:var(--navy);border-color:var(--lime)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .beach{background:rgba(244,248,255,.06);border:1px solid rgba(244,248,255,.16);border-radius:18px;overflow:hidden}
 .beach-photo{height:170px;background:linear-gradient(160deg,#0a3d91,#0aa6c2 55%,#7fe3c3);background-size:cover;background-position:center;position:relative}
 .beach-reg{position:absolute;top:10px;left:10px;background:rgba(4,17,55,.75);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
 .beach-dist{position:absolute;top:10px;right:10px;background:var(--lime);color:var(--navy);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;display:none}
-.beach-body{padding:16px}
-.beach h3{margin:0 0 2px;font-size:24px}
+.beach-body{padding:16px}.beach h3{margin:0 0 2px;font-size:24px}
 .beach-vibe{color:var(--lime);font-weight:800;margin:0 0 8px}
 .beach-cond{background:rgba(210,255,0,.12);border-radius:10px;padding:8px 10px;font-size:14px}
 .beach-struct{font-size:14px;opacity:.9}
 .beach-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn{background:var(--lime);color:var(--navy);font-weight:900;text-decoration:none;border-radius:999px;padding:9px 16px;font-size:14px}
-.btn.ghost{background:transparent;color:var(--ice);border:2px solid rgba(244,248,255,.4)}
 section.events{margin-top:40px}
 .event{background:rgba(244,248,255,.06);border:1px solid rgba(244,248,255,.16);border-radius:14px;padding:14px 16px;margin:10px 0}
 .event a{color:var(--lime);font-weight:800}
 .adhere{display:block;margin-top:36px;border:2px dashed rgba(210,255,0,.6);border-radius:16px;padding:18px;color:var(--ice);text-decoration:none}
 .adhere strong{color:var(--lime)}
-footer{margin-top:36px;font-size:14px;opacity:.85}
-footer a{color:var(--lime)}
+footer{margin-top:36px;font-size:14px;opacity:.85}footer a{color:var(--lime)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a href="https://mjm-eventos.vercel.app/">← Painel do Fim de Semana</a><span>🏖️ Verão 2026/2027</span></div>
-  <h1>Qual praia hoje, Floripa?</h1>
+  <div class="top"><a href="/">← Painel do Fim de Semana</a><span>🏖️ Verão 2026/2027</span></div>
+  <h1 id="title">Qual praia hoje?</h1>
   <p class="sub">Condição do mar agora, o clima de cada praia e os eventos do verão — pra você escolher sem errar. Atualiza sozinho a cada visita.</p>
+  <div class="cities" id="cities"></div>
   <div class="filters" id="filters">
     <button class="on" data-f="">Todas</button>
     <button data-f="Família">👨‍👩‍👧 Família</button>
@@ -55,198 +49,82 @@ footer a{color:var(--lime)}
     <button data-f="Sossego">😌 Sossego</button>
     <button data-f="Pôr do sol">🌅 Pôr do sol</button>
   </div>
-  <div class="grid" id="grid">
-    <article class="beach" data-vibe="Festa · Beach clubs" data-lat="-27.435" data-lng="-48.495">
-      <div class="beach-photo" data-photo="Jurerê" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Praia_de_Jurer%C3%AA_Internacional.JPG/960px-Praia_de_Jurer%C3%AA_Internacional.JPG')"><span class="beach-reg">Norte da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Jurerê</h3>
-        <p class="beach-vibe">Festa · Beach clubs</p>
-        <p>Mar calmo, areia fina e os beach clubs mais famosos do Brasil. O pôr do sol aqui é programa obrigatório.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, quiosques, restaurantes, estacionamento</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.435,-48.495">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Família · Mar calmo" data-lat="-27.427" data-lng="-48.465">
-      <div class="beach-photo" data-photo="Canasvieiras" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Brasil_-_Florian%C3%B3polis_-_Canasvieiras_-_vista_playa_3.jpg/960px-Brasil_-_Florian%C3%B3polis_-_Canasvieiras_-_vista_playa_3.jpg')"><span class="beach-reg">Norte da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Canasvieiras</h3>
-        <p class="beach-vibe">Família · Mar calmo</p>
-        <p>Água morninha e quase sem onda, perfeita pra criança. Calçadão cheio de restaurantes e passeios de barco.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, quiosques, passeios de barco, calçadão</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.427,-48.465">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Família · Estrutura" data-lat="-27.437" data-lng="-48.395">
-      <div class="beach-photo" data-photo="Ingleses" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Praia_dos_Ingleses_-_Florian%C3%B3polis%2C_Santa_Catarina%2C_Brazil_-_22_Jan._2010_-_%284%29.jpg/960px-Praia_dos_Ingleses_-_Florian%C3%B3polis%2C_Santa_Catarina%2C_Brazil_-_22_Jan._2010_-_%284%29.jpg')"><span class="beach-reg">Norte da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Ingleses</h3>
-        <p class="beach-vibe">Família · Estrutura</p>
-        <p>Uma das mais movimentadas do norte, com tudo perto: mercado, restaurante e vida noturna. Mar com ondinhas boas pra brincar.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, quiosques, comércio completo</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.437,-48.395">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Surf · Natureza" data-lat="-27.462" data-lng="-48.375">
-      <div class="beach-photo" data-photo="Santinho"><span class="beach-reg">Norte da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Santinho</h3>
-        <p class="beach-vibe">Surf · Natureza</p>
-        <p>Mar aberto, onda boa e trilha pras inscrições rupestres. Menos muvuca, mais natureza.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, trilha, costão</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.462,-48.375">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Família · Canal" data-lat="-27.575" data-lng="-48.425">
-      <div class="beach-photo" data-photo="Barra da Lagoa" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Barra_da_lagoa_%28picinas%29_-_panoramio.jpg/960px-Barra_da_lagoa_%28picinas%29_-_panoramio.jpg')"><span class="beach-reg">Leste da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Barra da Lagoa</h3>
-        <p class="beach-vibe">Família · Canal</p>
-        <p>O canal de água cristalina encontra o mar. Peixe fresco nos restaurantes da beira e clima de vila de pescador.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, restaurantes, canal pra banho</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.575,-48.425">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Jovem · Surf" data-lat="-27.602" data-lng="-48.432">
-      <div class="beach-photo" data-photo="Mole" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Panoramica_Praia_Mole_-_Florianopolis_-_Brasil.JPG/960px-Panoramica_Praia_Mole_-_Florianopolis_-_Brasil.JPG')"><span class="beach-reg">Leste da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Mole</h3>
-        <p class="beach-vibe">Jovem · Surf</p>
-        <p>A praia da galera jovem: bares na areia, gente bonita e onda forte. Cuidado com a correnteza.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, bares de praia</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.602,-48.432">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Surf · Dunas" data-lat="-27.63" data-lng="-48.45">
-      <div class="beach-photo" data-photo="Joaquina" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Joaquina_centro.JPG/960px-Joaquina_centro.JPG')"><span class="beach-reg">Leste da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Joaquina</h3>
-        <p class="beach-vibe">Surf · Dunas</p>
-        <p>Capital do surf catarinense, com dunas gigantes pra descer de prancha de areia. Nascer do sol espetacular.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, dunas, restaurantes</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.63,-48.45">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Natureza · Ilha" data-lat="-27.68" data-lng="-48.485">
-      <div class="beach-photo" data-photo="Campeche" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Campeche_praia.jpg/960px-Campeche_praia.jpg')"><span class="beach-reg">Sul da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Campeche</h3>
-        <p class="beach-vibe">Natureza · Ilha</p>
-        <p>Areia branca e larga, vista pra Ilha do Campeche (barco sai da Armação). Mar aberto, bom pra caminhar.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Salva-vidas, quiosques, barco pra ilha</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.68,-48.485">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Sossego · Família" data-lat="-27.445" data-lng="-48.535">
-      <div class="beach-photo" data-photo="Daniela" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/P%C3%B4r-do-sol_na_Daniela.jpg/800px-P%C3%B4r-do-sol_na_Daniela.jpg')"><span class="beach-reg">Norte da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Daniela</h3>
-        <p class="beach-vibe">Sossego · Família</p>
-        <p>Baía calma de águas rasas, quase uma piscina natural. A queridinha de quem quer fugir da muvuca.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Quiosques, sombra de árvores</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.445,-48.535">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-    <article class="beach" data-vibe="Pôr do sol · Gastronomia" data-lat="-27.505" data-lng="-48.52">
-      <div class="beach-photo" data-photo="Santo Antônio de Lisboa" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Por_do_sol_em_Santo_Ant%C3%B4nio_de_Lisboa.jpg?width=960')"><span class="beach-reg">Norte da Ilha</span><span class="beach-dist"></span></div>
-      <div class="beach-body">
-        <h3>Santo Antônio de Lisboa</h3>
-        <p class="beach-vibe">Pôr do sol · Gastronomia</p>
-        <p>Vila açoriana com restaurantes de ostras na beira-mar. Não é praia de banho — é pra comer bem vendo o sol cair.</p>
-        <p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>
-        <p class="beach-struct">🧭 Restaurantes, feirinha de artesanato</p>
-        <div class="beach-actions">
-          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=-27.505,-48.52">Como chegar</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://balneabilidade.ima.sc.gov.br/">Balneabilidade (IMA)</a>
-        </div>
-      </div>
-    </article>
-  </div>
+  <div class="grid" id="grid"></div>
   <section class="events" id="eventos">
     <h2>🎉 Eventos do verão nas praias</h2>
-    <div id="eventsList"><p>Carregando a programação do verão…</p></div>
+    <div id="eventsList"></div>
   </section>
   <a class="adhere" href="https://wa.me/5548996029392?text=Ol%C3%A1!%20Quero%20anunciar%20meu%20neg%C3%B3cio%20na%20se%C3%A7%C3%A3o%20Praias%20do%20painel.%20Pode%20me%20passar%20os%20valores%3F" target="_blank" rel="noopener">
     <strong>Anuncie aqui</strong> — quiosque, passeio de barco, pousada ou restaurante: apareça pra quem tá escolhendo a praia de hoje. <strong>Contratar espaço →</strong>
   </a>
   <footer>
-    <p>Condição do mar e do tempo: Open-Meteo. Qualidade da água: <a href="https://balneabilidade.ima.sc.gov.br/" target="_blank" rel="noopener">IMA-SC</a> — confira a bandeira antes de entrar no mar.</p>
-    <p>Fotos das praias: Wikimedia Commons (autores e licenças nas páginas dos arquivos). Bandeira Azul 2026/2027 em Floripa: Daniela, Açores, Moçambique e Lagoa do Peri.</p>
+    <p>Condição do mar e do tempo: Open-Meteo. Qualidade da água: confira a bandeira na areia e os relatórios oficiais do seu estado (em SC, <a href="https://balneabilidade.ima.sc.gov.br/" target="_blank" rel="noopener">IMA-SC</a>).</p>
+    <p>Fotos das praias: Wikimedia Commons (autores e licenças nas páginas dos arquivos).</p>
     <p>Feito pela <a href="https://mjm-digital.site" target="_blank" rel="noopener">MJM Digital</a> — bom verão! 🌊</p>
   </footer>
 </div>
 <script>
-const BEACH_EVENTS = [{"t": "REFIT Summer — beach tennis", "when": "18 a 20/12/2026", "where": "Praia da Joaquina", "url": "https://www.instagram.com/p/Dgcv7-elsi_/"}, {"t": "Murilo Huff no P12", "when": "26/12/2026", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Zé Neto & Cristiano no P12", "when": "28/12/2026", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Gusttavo Lima — pré-réveillon no P12", "when": "30/12/2026", "where": "P12, Jurerê Internacional", "url": "https://noticiasfloripa.com/p12-em-jurere-tem-5-shows-e-gusttavo-lima-em-30-de-dezembro/"}, {"t": "Réveillon oficial com Ana Castela (grátis)", "when": "31/12/2026, a partir das 20h", "where": "Beira-Mar Norte", "url": "https://www.boabreja.com.br/blog/reveillon-florianopolis-2027"}, {"t": "Réveillon oficial com Sorriso Maroto (grátis)", "when": "31/12/2026, a partir das 20h", "where": "Beira-Mar Continental", "url": "https://www.boabreja.com.br/blog/reveillon-florianopolis-2027"}, {"t": "Réveillon oficial nos Ingleses (grátis, novidade)", "when": "31/12/2026", "where": "Praia dos Ingleses", "url": "https://www.boabreja.com.br/blog/reveillon-florianopolis-2027"}, {"t": "Jorge & Mateus no P12", "when": "08/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Alok no P12", "when": "09/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Thiaguinho no P12", "when": "17/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Pedro Sampaio no P12", "when": "24/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Feira das Alfaias — artesanato local", "when": "todos os sábados e domingos à tarde", "where": "Santo Antônio de Lisboa", "url": "https://florianopolis24h.com/bairros/santo-antonio-de-lisboa"}]; /* atualizado a cada coleta do verão */
+const CITIES={"florianopolis": {"label": "Florianópolis · SC", "title": "Qual praia hoje, Floripa?", "beaches": [{"n": "Jurerê", "reg": "Norte da Ilha", "vibe": "Festa · Beach clubs", "lat": -27.435, "lng": -48.495, "desc": "Mar calmo, areia fina e os beach clubs mais famosos do Brasil. O pôr do sol aqui é programa obrigatório.", "struct": "Salva-vidas, quiosques, restaurantes", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Praia_de_Jurer%C3%AA_Internacional.JPG/960px-Praia_de_Jurer%C3%AA_Internacional.JPG"}, {"n": "Canasvieiras", "reg": "Norte da Ilha", "vibe": "Família · Mar calmo", "lat": -27.427, "lng": -48.465, "desc": "Água morninha e quase sem onda, perfeita pra criança. Calçadão cheio de restaurantes e passeios de barco.", "struct": "Salva-vidas, quiosques, passeios de barco", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Brasil_-_Florian%C3%B3polis_-_Canasvieiras_-_vista_playa_3.jpg/960px-Brasil_-_Florian%C3%B3polis_-_Canasvieiras_-_vista_playa_3.jpg"}, {"n": "Ingleses", "reg": "Norte da Ilha", "vibe": "Família · Estrutura", "lat": -27.437, "lng": -48.395, "desc": "Uma das mais movimentadas do norte, com tudo perto: mercado, restaurante e vida noturna.", "struct": "Salva-vidas, quiosques, comércio completo", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Praia_dos_Ingleses_-_Florian%C3%B3polis%2C_Santa_Catarina%2C_Brazil_-_22_Jan._2010_-_%284%29.jpg/960px-Praia_dos_Ingleses_-_Florian%C3%B3polis%2C_Santa_Catarina%2C_Brazil_-_22_Jan._2010_-_%284%29.jpg"}, {"n": "Santinho", "reg": "Norte da Ilha", "vibe": "Surf · Natureza", "lat": -27.462, "lng": -48.375, "desc": "Mar aberto, onda boa e trilha pras inscrições rupestres. Menos muvuca, mais natureza.", "struct": "Salva-vidas, trilha, costão", "photo": ""}, {"n": "Barra da Lagoa", "reg": "Leste da Ilha", "vibe": "Família · Canal", "lat": -27.575, "lng": -48.425, "desc": "O canal de água cristalina encontra o mar. Peixe fresco nos restaurantes da beira.", "struct": "Salva-vidas, restaurantes, canal pra banho", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Barra_da_lagoa_%28picinas%29_-_panoramio.jpg/960px-Barra_da_lagoa_%28picinas%29_-_panoramio.jpg"}, {"n": "Mole", "reg": "Leste da Ilha", "vibe": "Jovem · Surf", "lat": -27.602, "lng": -48.432, "desc": "A praia da galera jovem: bares na areia e onda forte. Cuidado com a correnteza.", "struct": "Salva-vidas, bares de praia", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Panoramica_Praia_Mole_-_Florianopolis_-_Brasil.JPG/960px-Panoramica_Praia_Mole_-_Florianopolis_-_Brasil.JPG"}, {"n": "Joaquina", "reg": "Leste da Ilha", "vibe": "Surf · Dunas", "lat": -27.63, "lng": -48.45, "desc": "Capital do surf catarinense, com dunas gigantes pra descer de prancha de areia.", "struct": "Salva-vidas, dunas, restaurantes", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Joaquina_centro.JPG/960px-Joaquina_centro.JPG"}, {"n": "Campeche", "reg": "Sul da Ilha", "vibe": "Natureza · Ilha", "lat": -27.68, "lng": -48.485, "desc": "Areia branca e larga, vista pra Ilha do Campeche. Mar aberto, bom pra caminhar.", "struct": "Salva-vidas, quiosques, barco pra ilha", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Campeche_praia.jpg/960px-Campeche_praia.jpg"}, {"n": "Daniela", "reg": "Norte da Ilha", "vibe": "Sossego · Família", "lat": -27.445, "lng": -48.535, "desc": "Baía calma de águas rasas, quase uma piscina natural. Bandeira Azul 2026/2027.", "struct": "Quiosques, sombra de árvores", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/P%C3%B4r-do-sol_na_Daniela.jpg/800px-P%C3%B4r-do-sol_na_Daniela.jpg"}, {"n": "Santo Antônio de Lisboa", "reg": "Norte da Ilha", "vibe": "Pôr do sol · Gastronomia", "lat": -27.505, "lng": -48.52, "desc": "Vila açoriana com restaurantes de ostras na beira-mar. Pra comer bem vendo o sol cair.", "struct": "Restaurantes, feirinha de artesanato", "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Por_do_sol_em_Santo_Ant%C3%B4nio_de_Lisboa.jpg?width=960"}]}, "rio": {"label": "Rio de Janeiro · RJ", "title": "Qual praia hoje, Rio?", "beaches": [{"n": "Copacabana", "reg": "Zona Sul", "vibe": "Clássica · Calçadão", "lat": -22.971, "lng": -43.182, "desc": "O calçadão mais famoso do mundo, com quiosques, vôlei e futevôlei o dia todo.", "struct": "Quiosques, ciclovia, metrô perto", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Copacabana_beach_rio.jpg/960px-Copacabana_beach_rio.jpg"}, {"n": "Ipanema", "reg": "Zona Sul", "vibe": "Jovem · Pôr do sol", "lat": -22.983, "lng": -43.204, "desc": "Posto 9, gente bonita e o pôr do sol atrás do Morro Dois Irmãos.", "struct": "Quiosques, ciclovia", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Rio_ipanema.jpg/960px-Rio_ipanema.jpg"}, {"n": "Leblon", "reg": "Zona Sul", "vibe": "Família · Sossego", "lat": -22.984, "lng": -43.224, "desc": "Mais tranquila que a vizinha Ipanema, com mirante no fim da orla.", "struct": "Quiosques, mirante do Leblon", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Praia_do_Leblon_2017.jpg/960px-Praia_do_Leblon_2017.jpg"}, {"n": "Arpoador", "reg": "Zona Sul", "vibe": "Surf · Pôr do sol", "lat": -22.99, "lng": -43.192, "desc": "Pedra famosa pelo pôr do sol com aplausos e onda boa pra surf.", "struct": "Pedra do Arpoador, quiosques", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Praia_do_Arpoador.jpg/960px-Praia_do_Arpoador.jpg"}, {"n": "Barra da Tijuca", "reg": "Zona Oeste", "vibe": "Surf · Espaço", "lat": -23.01, "lng": -43.365, "desc": "Orla longa e larga, onda forte e muito espaço na areia.", "struct": "Quiosques, ciclovia longa", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Praia_da_Barra_da_Tijuca_-_Rio_de_Janeiro.jpg/960px-Praia_da_Barra_da_Tijuca_-_Rio_de_Janeiro.jpg"}, {"n": "Recreio", "reg": "Zona Oeste", "vibe": "Surf · Família", "lat": -23.02, "lng": -43.47, "desc": "Clima de bairro, onda boa e a Pedra do Pontal dividindo a praia.", "struct": "Quiosques, ciclovia", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Recreio_dos_Bandeirantes%2C_Rio_de_Janeiro_-_State_of_Rio_de_Janeiro%2C_Brazil_-_panoramio.jpg/960px-Recreio_dos_Bandeirantes%2C_Rio_de_Janeiro_-_State_of_Rio_de_Janeiro%2C_Brazil_-_panoramio.jpg"}, {"n": "Prainha", "reg": "Zona Oeste", "vibe": "Surf · Natureza", "lat": -23.045, "lng": -43.505, "desc": "Pequena, cercada de mata e reserva ambiental. Paraíso do surf carioca.", "struct": "Estacionamento limitado, natureza", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Prainha_-_Rio_de_Janeiro.jpg/960px-Prainha_-_Rio_de_Janeiro.jpg"}]}, "salvador": {"label": "Salvador · BA", "title": "Qual praia hoje, Salvador?", "beaches": [{"n": "Porto da Barra", "reg": "Barra", "vibe": "Mar calmo · História", "lat": -13.003, "lng": -38.532, "desc": "Baía calma de água transparente, com o Forte de Santa Maria na ponta.", "struct": "Quiosques, forte histórico", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Praia_do_Porto_da_Barra_7811.jpg/960px-Praia_do_Porto_da_Barra_7811.jpg"}, {"n": "Farol da Barra", "reg": "Barra", "vibe": "Pôr do sol · Clássica", "lat": -13.01, "lng": -38.533, "desc": "O pôr do sol mais famoso de Salvador, com o farol de fundo.", "struct": "Farol, museu náutico, quiosques", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Praia_do_Farol_da_Barra_Salvador_Bahia_2021-0095_01.jpg/960px-Praia_do_Farol_da_Barra_Salvador_Bahia_2021-0095_01.jpg"}, {"n": "Ondina", "reg": "Orla atlântica", "vibe": "Calçadão · Carnaval", "lat": -13.01, "lng": -38.51, "desc": "Orla do circuito do Carnaval, boa pra caminhar e correr.", "struct": "Calçadão, hotéis", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Aerial_view_of_Ondina_at_carnival_morning.jpg/960px-Aerial_view_of_Ondina_at_carnival_morning.jpg"}, {"n": "Rio Vermelho", "reg": "Rio Vermelho", "vibe": "Boemia · Gastronomia", "lat": -13.012, "lng": -38.49, "desc": "Bairro boêmio: acarajé da Dinha, bares e a Casa de Iemanjá.", "struct": "Bares, acarajé, vida noturna", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Praia_do_Rio_Vermelho_Salvador_Bahia_2021-0211.jpg/960px-Praia_do_Rio_Vermelho_Salvador_Bahia_2021-0211.jpg"}, {"n": "Itapuã", "reg": "Itapuã", "vibe": "Clássica · Coqueiros", "lat": -12.95, "lng": -38.36, "desc": "A praia da música de Vinicius e Toquinho, com farol e coqueirais.", "struct": "Farol de Itapuã, quiosques", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/2011.11.22.155123_Itapu%C3%A3_Beach_Salvador_Brazil.jpg/960px-2011.11.22.155123_Itapu%C3%A3_Beach_Salvador_Brazil.jpg"}, {"n": "Stella Maris", "reg": "Orla norte", "vibe": "Surf · Resorts", "lat": -12.93, "lng": -38.33, "desc": "Mar aberto com onda, barracas grandes e clima de resort.", "struct": "Barracas de praia, estacionamento", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Gran_Hotel_Stella_Maris_-_The_Beach.jpg/960px-Gran_Hotel_Stella_Maris_-_The_Beach.jpg"}, {"n": "Praia do Flamengo", "reg": "Orla norte", "vibe": "Sossego · Pôr do sol", "lat": -12.92, "lng": -38.32, "desc": "Mais calma que as vizinhas, com barracas e pôr do sol bonito.", "struct": "Barracas, estacionamento", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Praia_do_Flamengo%2C_Salvador_-_Rafael_Defavari.jpg/960px-Praia_do_Flamengo%2C_Salvador_-_Rafael_Defavari.jpg"}]}, "recife": {"label": "Recife · PE", "title": "Qual praia hoje, Recife?", "beaches": [{"n": "Boa Viagem", "reg": "Zona Sul", "vibe": "Clássica · Piscinas naturais", "lat": -8.12, "lng": -34.895, "desc": "A orla mais famosa do Recife, com arrecifes formando piscinas na maré baixa. Respeite as placas de tubarão e fique nas áreas protegidas.", "struct": "Calçadão, quiosques, ciclovia", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Boa_Viagem%2C_Recife_%28PE%29.jpg/960px-Boa_Viagem%2C_Recife_%28PE%29.jpg"}, {"n": "Pina", "reg": "Zona Sul", "vibe": "Jovem · Bares", "lat": -8.085, "lng": -34.885, "desc": "Continuação de Boa Viagem, com bares e clima jovem no fim de tarde.", "struct": "Bares, calçadão", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/2022-05-_16_Praia_do_Pina%2C_Recife_-_Pernambuco.jpg/960px-2022-05-_16_Praia_do_Pina%2C_Recife_-_Pernambuco.jpg"}, {"n": "Porto de Galinhas", "reg": "Ipojuca · 60 km", "vibe": "Piscinas naturais · Jangada", "lat": -8.505, "lng": -35.005, "desc": "Piscinas naturais de água cristalina com peixinhos, passeio de jangada na maré baixa.", "struct": "Jangadas, vila com restaurantes", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Porto_de_galinhas.jpg/960px-Porto_de_galinhas.jpg"}]}, "fortaleza": {"label": "Fortaleza · CE", "title": "Qual praia hoje, Fortaleza?", "beaches": [{"n": "Praia do Futuro", "reg": "Leste", "vibe": "Barracas · Família", "lat": -3.74, "lng": -38.45, "desc": "As megabarracas mais famosas do Brasil: estrutura de clube na areia.", "struct": "Barracas com piscina, estacionamento", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Fortaleza_do_Futuro.jpg/960px-Fortaleza_do_Futuro.jpg"}, {"n": "Meireles", "reg": "Beira-Mar", "vibe": "Calçadão · Feirinha", "lat": -3.725, "lng": -38.505, "desc": "Orla urbanizada com feirinha de artesanato e calçadão pra caminhar.", "struct": "Feirinha, calçadão, ciclovia", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/JADEQUEIROZ_PRAIA_DO_MEIRELES_FORTALEZA_CE_%2840209527505%29.jpg/960px-JADEQUEIROZ_PRAIA_DO_MEIRELES_FORTALEZA_CE_%2840209527505%29.jpg"}, {"n": "Iracema", "reg": "Beira-Mar", "vibe": "Pôr do sol · Ponte", "lat": -3.72, "lng": -38.515, "desc": "Ponte dos Ingleses e o pôr do sol clássico da Beira-Mar.", "struct": "Ponte dos Ingleses, bares", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Praia_de_Iracema_em_Fortaleza_05.jpg/960px-Praia_de_Iracema_em_Fortaleza_05.jpg"}, {"n": "Mucuripe", "reg": "Beira-Mar", "vibe": "Jangadas · Peixe fresco", "lat": -3.72, "lng": -38.485, "desc": "Porto das jangadas e mercado de peixes pra comer na hora.", "struct": "Mercado dos Peixes, jangadas", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Mucuripe_001.jpg/960px-Mucuripe_001.jpg"}, {"n": "Cumbuco", "reg": "Caucaia · 30 km", "vibe": "Kitesurf · Dunas", "lat": -3.625, "lng": -38.725, "desc": "Capital do kitesurf, com dunas e lagoa pra passeio de buggy.", "struct": "Escolas de kite, buggy, barracas", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Kitecumbuco2.jpg/960px-Kitecumbuco2.jpg"}]}, "litoral-paulista": {"label": "Litoral paulista · SP", "title": "Qual praia hoje no litoral paulista?", "beaches": [{"n": "Gonzaga · Santos", "reg": "Santos", "vibe": "Clássica · Jardins", "lat": -23.97, "lng": -46.33, "desc": "Os jardins de praia mais largos do mundo e o calçadão movimentado.", "struct": "Jardins, ciclovia, quiosques", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Santos%2C_SP_-_Praia_do_Gonzaga.jpg/960px-Santos%2C_SP_-_Praia_do_Gonzaga.jpg"}, {"n": "Pitangueiras · Guarujá", "reg": "Guarujá", "vibe": "Família · Estrutura", "lat": -23.995, "lng": -46.26, "desc": "A praia central do Guarujá, com tudo perto e mar tranquilo.", "struct": "Calçadão, comércio, quiosques", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Praia_das_Pitangueiras.jpg/960px-Praia_das_Pitangueiras.jpg"}, {"n": "Itamambuca · Ubatuba", "reg": "Ubatuba", "vibe": "Surf · Natureza", "lat": -23.405, "lng": -45.005, "desc": "Onda perfeita cercada de Mata Atlântica, queridinha dos surfistas.", "struct": "Natureza, pousadas", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Praia_do_Itamambuca%2C_Brazil_%28Unsplash%29.jpg/960px-Praia_do_Itamambuca%2C_Brazil_%28Unsplash%29.jpg"}, {"n": "Curral · Ilhabela", "reg": "Ilhabela", "vibe": "Festa · Beach clubs", "lat": -23.83, "lng": -45.36, "desc": "A praia mais badalada de Ilhabela, com beach clubs e mar calmo.", "struct": "Beach clubs, restaurantes", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Praia_do_Curral%2C_Ilhabela_%282284333985%29.jpg/960px-Praia_do_Curral%2C_Ilhabela_%282284333985%29.jpg"}]}, "litoral-paranaense": {"label": "Litoral paranaense · PR", "title": "Qual praia hoje no litoral do Paraná?", "beaches": [{"n": "Guaratuba", "reg": "Guaratuba", "vibe": "Família · Baía", "lat": -25.88, "lng": -48.575, "desc": "Baía calma de um lado, mar aberto do outro, com o morro do Cristo.", "struct": "Calçadão, ferry-boat", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Guaratuba_PR.jpg/960px-Guaratuba_PR.jpg"}, {"n": "Caiobá · Matinhos", "reg": "Matinhos", "vibe": "Clássica · Calçadão", "lat": -25.84, "lng": -48.535, "desc": "A praia mais tradicional do Paraná, com calçadão e comércio.", "struct": "Calçadão, quiosques", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Orla_da_Praia_de_Caiob%C3%A1%2C_Matinhos.jpg/960px-Orla_da_Praia_de_Caiob%C3%A1%2C_Matinhos.jpg"}, {"n": "Encantadas · Ilha do Mel", "reg": "Ilha do Mel", "vibe": "Natureza · Gruta", "lat": -25.56, "lng": -48.315, "desc": "Sem carros, com trilha pra Gruta das Encantadas e clima rústico.", "struct": "Pousadas, trilhas, barco", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Ilha_do_Mel_-_Encantadas_%2851317231088%29.jpg/960px-Ilha_do_Mel_-_Encantadas_%2851317231088%29.jpg"}]}};
+const BEACH_EVENTS={florianopolis:[{"t": "REFIT Summer — beach tennis", "when": "18 a 20/12/2026", "where": "Praia da Joaquina", "url": "https://www.instagram.com/p/Dgcv7-elsi_/"}, {"t": "Murilo Huff no P12", "when": "26/12/2026", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Zé Neto & Cristiano no P12", "when": "28/12/2026", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Gusttavo Lima — pré-réveillon no P12", "when": "30/12/2026", "where": "P12, Jurerê Internacional", "url": "https://noticiasfloripa.com/p12-em-jurere-tem-5-shows-e-gusttavo-lima-em-30-de-dezembro/"}, {"t": "Réveillon oficial com Ana Castela (grátis)", "when": "31/12/2026, a partir das 20h", "where": "Beira-Mar Norte", "url": "https://www.boabreja.com.br/blog/reveillon-florianopolis-2027"}, {"t": "Réveillon oficial com Sorriso Maroto (grátis)", "when": "31/12/2026, a partir das 20h", "where": "Beira-Mar Continental", "url": "https://www.boabreja.com.br/blog/reveillon-florianopolis-2027"}, {"t": "Réveillon oficial nos Ingleses (grátis, novidade)", "when": "31/12/2026", "where": "Praia dos Ingleses", "url": "https://www.boabreja.com.br/blog/reveillon-florianopolis-2027"}, {"t": "Jorge & Mateus no P12", "when": "08/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Alok no P12", "when": "09/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Thiaguinho no P12", "when": "17/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Pedro Sampaio no P12", "when": "24/01/2027", "where": "P12, Jurerê Internacional", "url": "https://promoteronline.com.br/categoria-eventos/p12-jurere/"}, {"t": "Feira das Alfaias — artesanato local", "when": "todos os sábados e domingos à tarde", "where": "Santo Antônio de Lisboa", "url": "https://florianopolis24h.com/bairros/santo-antonio-de-lisboa"}]}; /* atualizado a cada coleta do verão */
 (function(){
-  const list=document.getElementById('eventsList');
-  if(!BEACH_EVENTS.length){list.innerHTML='<p>A programação confirmada do verão entra aqui na próxima coleta. Enquanto isso, escolhe a praia aí em cima e bora pro mar. 🏖️</p>';}
-  else{list.innerHTML=BEACH_EVENTS.map(e=>'<div class="event"><strong>'+e.t+'</strong> — '+e.when+' · '+e.where+(e.url?' · <a href="'+e.url+'" target="_blank" rel="noopener">fonte</a>':'')+'</div>').join('');}
+  const params=new URLSearchParams(location.search);
+  let city=params.get('cidade'); if(!CITIES[city]) city='florianopolis';
+  const citiesEl=document.getElementById('cities');
+  citiesEl.innerHTML=Object.keys(CITIES).map(k=>'<button data-city="'+k+'" class="'+(k===city?'on':'')+'">'+CITIES[k].label+'</button>').join('');
+  citiesEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    city=b.dataset.city; history.replaceState(null,'','?cidade='+city); render();});
   document.getElementById('filters').addEventListener('click',ev=>{
     const b=ev.target.closest('button'); if(!b)return;
     document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));
     const f=b.dataset.f;
     document.querySelectorAll('.beach').forEach(c=>{c.style.display=(!f||c.dataset.vibe.includes(f))?'':'none';});
   });
-  const cards=[...document.querySelectorAll('.beach')];
-  cards.forEach(async c=>{
-    const lat=c.dataset.lat,lng=c.dataset.lng,el=c.querySelector('.cond');
-    try{
-      const [w,m]=await Promise.all([
-        fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&current=temperature_2m,wind_speed_10m,wind_direction_10m&timezone=America%2FSao_Paulo').then(r=>r.json()),
-        fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lng+'&current=wave_height,sea_surface_temperature&timezone=America%2FSao_Paulo').then(r=>r.json())
-      ]);
-      const dirs=['N','NE','L','SE','S','SO','O','NO'];
-      const dir=dirs[Math.round((w.current.wind_direction_10m||0)/45)%8];
-      let txt='Ar '+Math.round(w.current.temperature_2m)+'°C · vento '+dir+' '+Math.round(w.current.wind_speed_10m)+' km/h';
-      if(m.current&&m.current.sea_surface_temperature!=null)txt+=' · água '+Math.round(m.current.sea_surface_temperature)+'°C';
-      if(m.current&&m.current.wave_height!=null)txt+=' · onda '+String(m.current.wave_height).replace('.',',')+' m';
-      el.textContent=txt;
-    }catch(e){el.textContent='condição indisponível agora — confere a bandeira na areia';}
-  });
-  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{
+  let userPos=null;
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{userPos=p.coords;distances();},()=>{},{timeout:6000});}
+  function distances(){
+    if(!userPos)return;
     const R=6371,rad=d=>d*Math.PI/180;
-    cards.forEach(c=>{
-      const dLat=rad(c.dataset.lat-pos.coords.latitude),dLng=rad(c.dataset.lng-pos.coords.longitude);
-      const a=Math.sin(dLat/2)**2+Math.cos(rad(pos.coords.latitude))*Math.cos(rad(c.dataset.lat))*Math.sin(dLng/2)**2;
+    document.querySelectorAll('.beach').forEach(c=>{
+      const dLat=rad(c.dataset.lat-userPos.latitude),dLng=rad(c.dataset.lng-userPos.longitude);
+      const a=Math.sin(dLat/2)**2+Math.cos(rad(userPos.latitude))*Math.cos(rad(c.dataset.lat))*Math.sin(dLng/2)**2;
       const km=2*R*Math.asin(Math.sqrt(a));
       const el=c.querySelector('.beach-dist');el.textContent='📍 '+km.toFixed(km<10?1:0).replace('.',',')+' km de você';el.style.display='block';
     });
-  },()=>{},{timeout:6000});}
+  }
+  function render(){
+    document.querySelectorAll('#cities button').forEach(x=>x.classList.toggle('on',x.dataset.city===city));
+    document.getElementById('title').textContent=CITIES[city].title;
+    document.title=CITIES[city].title+' Praias | MJM Eventos';
+    document.getElementById('grid').innerHTML=CITIES[city].beaches.map(b=>
+      '<article class="beach" data-vibe="'+b.vibe+'" data-lat="'+b.lat+'" data-lng="'+b.lng+'">'
+      +'<div class="beach-photo"'+(b.photo?' style="background-image:url(\''+b.photo+'\')"':'')+'><span class="beach-reg">'+b.reg+'</span><span class="beach-dist"></span></div>'
+      +'<div class="beach-body"><h3>'+b.n+'</h3><p class="beach-vibe">'+b.vibe+'</p><p>'+b.desc+'</p>'
+      +'<p class="beach-cond">🌡️ <span class="cond">buscando condição de hoje…</span></p>'
+      +'<p class="beach-struct">🧭 '+b.struct+'</p>'
+      +'<div class="beach-actions"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lng+'">Como chegar</a></div>'
+      +'</div></article>').join('');
+    const evs=BEACH_EVENTS[city]||[];
+    document.getElementById('eventsList').innerHTML=evs.length
+      ? evs.map(e=>'<div class="event"><strong>'+e.t+'</strong> — '+e.when+' · '+e.where+(e.url?' · <a href="'+e.url+'" target="_blank" rel="noopener">fonte</a>':'')+'</div>').join('')
+      : '<p>A programação confirmada do verão nesta cidade entra aqui na próxima coleta. Enquanto isso, escolhe a praia aí em cima e bora pro mar. 🏖️</p>';
+    document.querySelectorAll('.beach').forEach(async c=>{
+      const lat=c.dataset.lat,lng=c.dataset.lng,el=c.querySelector('.cond');
+      try{
+        const [w,m]=await Promise.all([
+          fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&current=temperature_2m,wind_speed_10m,wind_direction_10m&timezone=America%2FSao_Paulo').then(r=>r.json()),
+          fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lng+'&current=wave_height,sea_surface_temperature&timezone=America%2FSao_Paulo').then(r=>r.json())
+        ]);
+        const dirs=['N','NE','L','SE','S','SO','O','NO'];
+        const dir=dirs[Math.round((w.current.wind_direction_10m||0)/45)%8];
+        let txt='Ar '+Math.round(w.current.temperature_2m)+'°C · vento '+dir+' '+Math.round(w.current.wind_speed_10m)+' km/h';
+        if(m.current&&m.current.sea_surface_temperature!=null)txt+=' · água '+Math.round(m.current.sea_surface_temperature)+'°C';
+        if(m.current&&m.current.wave_height!=null)txt+=' · onda '+String(m.current.wave_height).replace('.',',')+' m';
+        el.textContent=txt;
+      }catch(e){el.textContent='condição indisponível agora — confere a bandeira na areia';}
+    });
+    distances();
+  }
+  render();
 })();
 </script>
 </body>

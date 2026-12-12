@@ -402,9 +402,9 @@ footer a{word-break:break-all}
 
 
   <!-- PRAIAS STRIP -->
-  <a class="praias-strip" href="/praias.html" aria-label="Praias de Florianópolis: condição do mar ao vivo e eventos do verão">
-    <span class="praias-strip-tag">🏖️ Verão em Floripa</span>
-    <span class="praias-strip-txt"><strong>Qual praia hoje?</strong> Condição do mar ao vivo, clima de cada praia e eventos da temporada.</span>
+  <a class="praias-strip" id="praiasStrip" href="/praias.html?cidade=florianopolis" aria-label="Praias: condição do mar ao vivo e eventos do verão">
+    <span class="praias-strip-tag" id="praiasStripTag">🏖️ Verão em Floripa</span>
+    <span class="praias-strip-txt"><strong id="praiasStripTitle">Qual praia hoje?</strong> Condição do mar ao vivo, clima de cada praia e eventos da temporada.</span>
     <span class="praias-strip-cta">Ver as praias →</span>
   </a>
 
@@ -1277,6 +1277,27 @@ footer a{word-break:break-all}
     pre.onerror = function(){ /* mantém a foto atual se a nova falhar */ };
     pre.src = src;
   }
+
+  var PRAIAS_CITY={
+    'sao-jose':['florianopolis','🏖️ Verão em Floripa','Qual praia hoje, Floripa?'],
+    'florianopolis':['florianopolis','🏖️ Verão em Floripa','Qual praia hoje, Floripa?'],
+    'rio':['rio','🏖️ Verão no Rio','Qual praia hoje, Rio?'],
+    'salvador':['salvador','🏖️ Verão em Salvador','Qual praia hoje, Salvador?'],
+    'recife':['recife','🏖️ Verão no Recife','Qual praia hoje, Recife?'],
+    'fortaleza':['fortaleza','🏖️ Verão em Fortaleza','Qual praia hoje, Fortaleza?'],
+    'sao-paulo':['litoral-paulista','🏖️ Litoral paulista','Qual praia hoje no litoral?'],
+    'curitiba':['litoral-paranaense','🏖️ Litoral do Paraná','Qual praia hoje no litoral?']
+  };
+  function updatePraiasStrip(profileId){
+    var strip=document.getElementById('praiasStrip'); if(!strip) return;
+    var conf=PRAIAS_CITY[profileId];
+    if(!conf && profileId){ strip.style.display='none'; return; }
+    if(!conf) conf=PRAIAS_CITY['florianopolis'];
+    strip.style.display='';
+    strip.href='/praias.html?cidade='+conf[0];
+    document.getElementById('praiasStripTag').textContent=conf[1];
+    document.getElementById('praiasStripTitle').textContent=conf[2];
+  }
   function applyHero(){
     if(!userPos){
       if(currentHeroId !== 'default'){
@@ -1286,6 +1307,7 @@ footer a{word-break:break-all}
         heroPhotoLabel.textContent = heroDefault.photo;
         heroSub.textContent = heroDefault.sub;
         document.getElementById('heroTitle').innerHTML = heroDefault.title;
+        updatePraiasStrip(null);
       }
       return null;
     }
@@ -1303,6 +1325,7 @@ footer a{word-break:break-all}
         heroPhotoLabel.textContent = heroDefault.photo;
         heroSub.textContent = heroDefault.sub;
         document.getElementById('heroTitle').innerHTML = heroDefault.title;
+        updatePraiasStrip(null);
       }
       return null;
     }
@@ -1315,6 +1338,7 @@ footer a{word-break:break-all}
         ? heroDefault.title
         : 'Sem plano pro<br/><em>fim de semana</em><br/>em ' + best.city + '?';
     }
+    updatePraiasStrip(best.id);
     heroPillLoc.textContent = bestDist <= 80
       ? '📍 ' + best.city + ' · ' + best.uf + ' — você está aqui'
       : '📍 Região de ' + best.city + ' · ' + best.uf;
@@ -2257,7 +2281,7 @@ footer a{word-break:break-all}
     }catch(e){ return 'direto'; }
   }
   var CH={instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google',tiktok:'TikTok',x:'X',youtube:'YouTube',direto:'direto',outro:'outros sites'};
-  var CITY={'sao-jose':'São José','florianopolis':'Florianópolis','palhoca':'Palhoça','biguacu':'Biguaçu','sao-paulo':'São Paulo','rio-de-janeiro':'Rio de Janeiro','belo-horizonte':'Belo Horizonte','salvador':'Salvador','recife':'Recife','fortaleza':'Fortaleza','curitiba':'Curitiba','porto-alegre':'Porto Alegre','outras':'outras cidades'};
+  var CITY={'sao-jose':'São José','florianopolis':'Florianópolis','palhoca':'Palhoça','biguacu':'Biguaçu','sao-paulo':'São Paulo','rio-de-janeiro':'Rio de Janeiro','belo-horizonte':'Belo Horizonte','salvador':'Salvador','recife':'Recife','fortaleza':'Fortaleza','curitiba':'Curitiba','porto-alegre':'Porto Alegre','brasilia':'Brasília','manaus':'Manaus','belem':'Belém','goiania':'Goiânia','campinas':'Campinas','santos':'Santos','guaruja':'Guarujá','balneario-camboriu':'Balneário Camboriú','itajai':'Itajaí','joinville':'Joinville','blumenau':'Blumenau','vitoria':'Vitória','natal':'Natal','joao-pessoa':'João Pessoa','maceio':'Maceió','aracaju':'Aracaju','sao-luis':'São Luís','teresina':'Teresina','campo-grande':'Campo Grande','cuiaba':'Cuiabá','outras':'outras cidades'};
   function hit(key){ return fetch(API+'/hit/'+NS+'/'+key,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){return d.value;}).catch(function(){return null;}); }
   function get(key,retry){ return fetch(API+'/get/'+NS+'/'+key,{cache:'no-store'}).then(function(r){
       if(r.status===429&&!retry) return new Promise(function(res){setTimeout(res,1200);}).then(function(){return get(key,true);});
@@ -2270,6 +2294,8 @@ footer a{word-break:break-all}
   if(!counted){
     jobs.push(hit('total'));
     jobs.push(hit('src-'+ch));
+    var hoje=new Date(); var diaKey='dia-'+hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+    jobs.push(hit(diaKey));
     jobs.push(fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       var c=slug(d&&d.city); if(!CITY[c]) c='outras'; return hit('cidade-'+c);
     }).catch(function(){return null;}));
@@ -2282,24 +2308,30 @@ footer a{word-break:break-all}
       });
     },Promise.resolve()).then(function(){return out;});
   }
-  Promise.all(jobs).then(function(){
+  function refreshStats(){
     var chKeys=Object.keys(CH), cityKeys=Object.keys(CITY);
-    var allKeys=['total'].concat(chKeys.map(function(k){return 'src-'+k;})).concat(cityKeys.map(function(k){return 'cidade-'+k;}));
+    var hoje=new Date(); var diaKey='dia-'+hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+    var allKeys=['total',diaKey].concat(chKeys.map(function(k){return 'src-'+k;})).concat(cityKeys.map(function(k){return 'cidade-'+k;}));
     return getSeq(allKeys)
     .then(function(vals){
-      var total=vals[0]; if(!total) return;
-      function top(keys,labels,offset){
+      var total=vals[0], hojeV=vals[1]; if(!total) return;
+      function top(keys,labels,offset,comPct){
         return keys.map(function(k,i){return {label:labels[k],v:vals[offset+i]};})
-          .filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,3)
-          .map(function(x){return x.label+' '+x.v.toLocaleString('pt-BR');}).join(' · ');
+          .filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,4)
+          .map(function(x){return x.label+' '+x.v.toLocaleString('pt-BR')+(comPct&&total?' ('+Math.round(x.v/total*100)+'%)':'');}).join(' · ');
       }
-      var srcTop=top(chKeys,CH,1), cityTop=top(cityKeys,CITY,1+chKeys.length);
+      var srcTop=top(chKeys,CH,2,true), cityTop=top(cityKeys,CITY,2+chKeys.length,false);
+      var hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
       el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' acessos</strong> desde 12/12/2026'
+        +(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')
         +(srcTop?'<br>Vieram de: '+srcTop:'')
-        +(cityTop?'<br>Acessaram de: '+cityTop:'');
+        +(cityTop?'<br>Acessaram de: '+cityTop:'')
+        +'<br><span style="opacity:.75">Atualizado às '+hora+' · atualiza sozinho a cada 45s</span>';
       el.hidden=false;
-    });
-  }).catch(function(){});
+    }).catch(function(){});
+  }
+  Promise.all(jobs).then(refreshStats).catch(function(){});
+  setInterval(function(){ if(!document.hidden) refreshStats(); },45000);
 })();
 </script>
 </body>
