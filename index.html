@@ -2162,7 +2162,10 @@ footer a{word-break:break-all}
   var CH={instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google',tiktok:'TikTok',x:'X',youtube:'YouTube',direto:'direto',outro:'outros sites'};
   var CITY={'sao-jose':'São José','florianopolis':'Florianópolis','palhoca':'Palhoça','biguacu':'Biguaçu','sao-paulo':'São Paulo','rio-de-janeiro':'Rio de Janeiro','belo-horizonte':'Belo Horizonte','salvador':'Salvador','recife':'Recife','fortaleza':'Fortaleza','curitiba':'Curitiba','porto-alegre':'Porto Alegre','outras':'outras cidades'};
   function hit(key){ return fetch(API+'/hit/'+NS+'/'+key,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){return d.value;}).catch(function(){return null;}); }
-  function get(key){ return fetch(API+'/get/'+NS+'/'+key,{cache:'no-store'}).then(function(r){return r.ok?r.json():{value:0};}).then(function(d){return d.value||0;}).catch(function(){return 0;}); }
+  function get(key,retry){ return fetch(API+'/get/'+NS+'/'+key,{cache:'no-store'}).then(function(r){
+      if(r.status===429&&!retry) return new Promise(function(res){setTimeout(res,1200);}).then(function(){return get(key,true);});
+      return r.ok?r.json().then(function(d){return d.value||0;}):0;
+    }).catch(function(){return 0;}); }
   var counted=false;
   try{ counted=sessionStorage.getItem('mjm-visit-counted')==='1'; if(!counted) sessionStorage.setItem('mjm-visit-counted','1'); }catch(e){}
   var ch=channel();
@@ -2174,9 +2177,18 @@ footer a{word-break:break-all}
       var c=slug(d&&d.city); if(!CITY[c]) c='outras'; return hit('cidade-'+c);
     }).catch(function(){return null;}));
   }
+  function getSeq(keys){
+    var out=[];
+    return keys.reduce(function(p,k){
+      return p.then(function(){
+        return new Promise(function(res){setTimeout(res,140);}).then(function(){return get(k);}).then(function(v){out.push(v);});
+      });
+    },Promise.resolve()).then(function(){return out;});
+  }
   Promise.all(jobs).then(function(){
     var chKeys=Object.keys(CH), cityKeys=Object.keys(CITY);
-    return Promise.all([get('total')].concat(chKeys.map(function(k){return get('src-'+k);})).concat(cityKeys.map(function(k){return get('cidade-'+k);})))
+    var allKeys=['total'].concat(chKeys.map(function(k){return 'src-'+k;})).concat(cityKeys.map(function(k){return 'cidade-'+k;}));
+    return getSeq(allKeys)
     .then(function(vals){
       var total=vals[0]; if(!total) return;
       function top(keys,labels,offset){
