@@ -314,6 +314,8 @@ footer a{word-break:break-all}
 .adhere-txt{font-size:14px;color:var(--muted);flex:1 1 220px}
 .adhere-txt strong{color:var(--ink)}
 .adhere-cta{font-size:14px;font-weight:800;color:var(--teal);white-space:nowrap}
+.visit-stats{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.55}
+.visit-stats strong{color:var(--ink)}
 .pix-panel{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.5}
 .pix-panel .pix-key{font-size:16px;font-weight:700}
 .pix-ok{color:var(--teal);font-weight:800;font-size:14px}
@@ -805,6 +807,7 @@ footer a{word-break:break-all}
       <a href="https://weather.com/br/sc/city/sao-jose/tenday" target="_blank" rel="noopener">Weather.com — Previsão para São José, SC</a>
     </div>
     <p style="margin-top:14px">Feito pra você, Marcondes — bom fim de semana! 🌊</p>
+    <p class="visit-stats" id="visitStats" hidden></p>
   </footer>
 </div>
 
@@ -2127,6 +2130,67 @@ footer a{word-break:break-all}
   });
   refreshInstallBar();
 
+})();
+</script>
+
+<script>
+/* Contador de acessos e origem (sem cookie; 1 contagem por sessão) */
+(function(){
+  var NS='mjm-eventos-vercel-app', API='https://abacus.jasoncameron.dev';
+  var el=document.getElementById('visitStats'); if(!el||!window.fetch) return;
+  function slug(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+  function channel(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var tag=slug(q.get('utm_source')||q.get('ref')||'');
+      var map={instagram:'instagram',ig:'instagram',facebook:'facebook',fb:'facebook',whatsapp:'whatsapp',wa:'whatsapp',google:'google',tiktok:'tiktok',x:'x',twitter:'x',youtube:'youtube'};
+      if(map[tag]) return map[tag];
+      var r=document.referrer||'';
+      if(!r) return 'direto';
+      var h=new URL(r).hostname;
+      if(h.indexOf('instagram')>-1) return 'instagram';
+      if(h.indexOf('facebook')>-1||h.indexOf('fb.')>-1) return 'facebook';
+      if(h.indexOf('whatsapp')>-1||h.indexOf('wa.me')>-1) return 'whatsapp';
+      if(h.indexOf('google')>-1) return 'google';
+      if(h.indexOf('tiktok')>-1) return 'tiktok';
+      if(h.indexOf('twitter')>-1||h==='x.com') return 'x';
+      if(h.indexOf('youtube')>-1) return 'youtube';
+      if(h===location.hostname) return 'direto';
+      return 'outro';
+    }catch(e){ return 'direto'; }
+  }
+  var CH={instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google',tiktok:'TikTok',x:'X',youtube:'YouTube',direto:'direto',outro:'outros sites'};
+  var CITY={'sao-jose':'São José','florianopolis':'Florianópolis','palhoca':'Palhoça','biguacu':'Biguaçu','sao-paulo':'São Paulo','rio-de-janeiro':'Rio de Janeiro','belo-horizonte':'Belo Horizonte','salvador':'Salvador','recife':'Recife','fortaleza':'Fortaleza','curitiba':'Curitiba','porto-alegre':'Porto Alegre','outras':'outras cidades'};
+  function hit(key){ return fetch(API+'/hit/'+NS+'/'+key,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){return d.value;}).catch(function(){return null;}); }
+  function get(key){ return fetch(API+'/get/'+NS+'/'+key,{cache:'no-store'}).then(function(r){return r.ok?r.json():{value:0};}).then(function(d){return d.value||0;}).catch(function(){return 0;}); }
+  var counted=false;
+  try{ counted=sessionStorage.getItem('mjm-visit-counted')==='1'; if(!counted) sessionStorage.setItem('mjm-visit-counted','1'); }catch(e){}
+  var ch=channel();
+  var jobs=[];
+  if(!counted){
+    jobs.push(hit('total'));
+    jobs.push(hit('src-'+ch));
+    jobs.push(fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      var c=slug(d&&d.city); if(!CITY[c]) c='outras'; return hit('cidade-'+c);
+    }).catch(function(){return null;}));
+  }
+  Promise.all(jobs).then(function(){
+    var chKeys=Object.keys(CH), cityKeys=Object.keys(CITY);
+    return Promise.all([get('total')].concat(chKeys.map(function(k){return get('src-'+k);})).concat(cityKeys.map(function(k){return get('cidade-'+k);})))
+    .then(function(vals){
+      var total=vals[0]; if(!total) return;
+      function top(keys,labels,offset){
+        return keys.map(function(k,i){return {label:labels[k],v:vals[offset+i]};})
+          .filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,3)
+          .map(function(x){return x.label+' '+x.v.toLocaleString('pt-BR');}).join(' · ');
+      }
+      var srcTop=top(chKeys,CH,1), cityTop=top(cityKeys,CITY,1+chKeys.length);
+      el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' acessos</strong> desde 12/12/2026'
+        +(srcTop?'<br>Vieram de: '+srcTop:'')
+        +(cityTop?'<br>Acessaram de: '+cityTop:'');
+      el.hidden=false;
+    });
+  }).catch(function(){});
 })();
 </script>
 </body>
