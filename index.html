@@ -322,7 +322,7 @@ footer a{word-break:break-all}
 .adhere-txt{font-size:14px;color:var(--muted);flex:1 1 220px}
 .adhere-txt strong{color:var(--ink)}
 .adhere-cta{font-size:14px;font-weight:800;color:var(--teal);white-space:nowrap}
-.visit-stats{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.55}
+.visit-stats{margin-top:12px;font-size:15px;color:var(--muted);line-height:1.6;background:rgba(35,100,245,.08);border:1px solid rgba(35,100,245,.25);border-radius:12px;padding:10px 14px}
 .visit-stats strong{color:var(--ink)}
 .pix-panel{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.5}
 .pix-panel .pix-key{font-size:16px;font-weight:700}
@@ -855,7 +855,7 @@ footer a{word-break:break-all}
       <a href="https://weather.com/br/sc/city/sao-jose/tenday" target="_blank" rel="noopener">Weather.com — Previsão para São José, SC</a>
     </div>
     <p style="margin-top:14px">Feito pela <a href="https://mjm-digital.site" target="_blank" rel="noopener">MJM Digital</a> — bom fim de semana! 🌊</p>
-    <p class="visit-stats" id="visitStats" hidden></p>
+    <p class="visit-stats" id="visitStats">👀 Carregando acessos…</p>
   </footer>
 </div>
 
@@ -2317,23 +2317,28 @@ footer a{word-break:break-all}
   function refreshStats(){
     var chKeys=Object.keys(CH), cityKeys=Object.keys(CITY);
     var hoje=new Date(); var diaKey='dia-'+hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
-    var allKeys=['total',diaKey].concat(chKeys.map(function(k){return 'src-'+k;})).concat(cityKeys.map(function(k){return 'cidade-'+k;}));
-    return getSeq(allKeys)
+    var firstKeys=['total',diaKey].concat(chKeys.map(function(k){return 'src-'+k;}));
+    return getSeq(firstKeys)
     .then(function(vals){
-      var total=vals[0], hojeV=vals[1]; if(!total) return;
-      function top(keys,labels,offset,comPct){
-        return keys.map(function(k,i){return {label:labels[k],v:vals[offset+i]};})
+      var total=vals[0], hojeV=vals[1]; if(!total) return null;
+      function topFrom(keys,labels,arr,comPct){
+        return keys.map(function(k,i){return {label:labels[k],v:arr[i]};})
           .filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,4)
           .map(function(x){return x.label+' '+x.v.toLocaleString('pt-BR')+(comPct&&total?' ('+Math.round(x.v/total*100)+'%)':'');}).join(' · ');
       }
-      var srcTop=top(chKeys,CH,2,true), cityTop=top(cityKeys,CITY,2+chKeys.length,false);
-      var hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-      el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' acessos</strong> desde 12/12/2026'
-        +(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')
-        +(srcTop?'<br>Vieram de: '+srcTop:'')
-        +(cityTop?'<br>Acessaram de: '+cityTop:'')
-        +'<br><span style="opacity:.75">Atualizado às '+hora+' · atualiza sozinho a cada 45s</span>';
-      el.hidden=false;
+      var srcTop=topFrom(chKeys,CH,vals.slice(2),true);
+      function paint(cityTop){
+        var hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' pessoas acessaram</strong> desde 12/12/2026'
+          +(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')
+          +(srcTop?'<br>Vieram de: '+srcTop:'')
+          +(cityTop?'<br>Acessaram de: '+cityTop:'')
+          +'<br><span style="opacity:.75">Atualizado às '+hora+' · atualiza sozinho a cada 45s</span>';
+        el.hidden=false;
+      }
+      paint('');
+      return getSeq(cityKeys.map(function(k){return 'cidade-'+k;}))
+        .then(function(cityVals){ paint(topFrom(cityKeys,CITY,cityVals,false)); });
     }).catch(function(){});
   }
   Promise.all(jobs).then(refreshStats).catch(function(){});
