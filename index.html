@@ -688,6 +688,13 @@ footer a{word-break:break-all}
     </div>
   </section>
 
+  <!-- CITY PICKS (destaques da cidade detectada/digitada) -->
+  <section class="section hidden" id="cityPicks">
+    <h2>Se só der pra escolher 3</h2>
+    <p class="lead" id="cityPicksLead">Um de cada clima: o rolê grande, o gratuito e um pra fechar o fim de semana.</p>
+    <div class="picks" id="cityPicksGrid"></div>
+  </section>
+
   <!-- CITY AGENDA (outras cidades, via localização) -->
   <section id="agendaCidade" class="hidden">
     <div class="city-head"><h2 id="cityAgendaTitle"></h2><p id="cityAgendaSub"></p></div>
@@ -1674,6 +1681,56 @@ footer a{word-break:break-all}
     agendaCidade.setAttribute('data-city', key);
     applyCityFilter('all');
   }
+  /* DESTAQUES POR CIDADE — "Se só der pra escolher 3" também fora da Grande Florianópolis */
+  function pickScore(ev){
+    var tags = ev.tags.map(function(t){ return t[0]; }).join(' ');
+    var s = 0;
+    if(/Destaque/.test(tags)) s += 6;
+    if(/Festival|Show/.test(tags)) s += 3;
+    if(ev.free || /Grátis/.test(tags)) s += 2;
+    if(/Família/.test(tags)) s += 2;
+    if(/Natal/.test(tags)) s += 1;
+    if(ev.d.indexOf('sab') !== -1) s += 1;
+    if(ev.d.indexOf('dom') !== -1) s += 1;
+    return s;
+  }
+  function renderCityPicks(key){
+    var sec = document.getElementById('cityPicks');
+    var grid = document.getElementById('cityPicksGrid');
+    var cd = CITY_DATA[key];
+    if(!cd || !cd.events.length){ sec.classList.add('hidden'); return; }
+    var sorted = cd.events.slice().sort(function(a,b){ return pickScore(b) - pickScore(a); });
+    var chosen = [];
+    function take(ev, label){ if(ev && chosen.every(function(c){ return c.ev !== ev; }) && chosen.length < 3) chosen.push({ ev: ev, label: label }); }
+    take(sorted[0], 'O grande');
+    take(sorted.filter(function(ev){ return ev.free; })[0], 'Grátis');
+    var third = sorted.filter(function(ev){
+      return chosen.every(function(c){ return c.ev !== ev; }) &&
+        ev.tags.some(function(t){ return t[0] === 'Família'; });
+    })[0] || sorted.filter(function(ev){ return chosen.every(function(c){ return c.ev !== ev; }); })[0];
+    take(third, third && third.tags.some(function(t){ return t[0] === 'Família'; }) ? 'Em família' : 'Pra fechar');
+    sorted.forEach(function(ev){ take(ev, 'Destaque'); });
+    var prof = heroProfiles.filter(function(p){ return p.id === key; })[0];
+    var imgSrc = prof ? prof.src : heroDefault.src;
+    var pos = ['20% 50%', '50% 50%', '80% 50%'];
+    var dayLabel = { sex:'Sex', sab:'Sáb', dom:'Dom' };
+    document.getElementById('cityPicksLead').textContent = 'Os 3 destaques de ' + cd.label + ': o rolê grande, o gratuito e um pra fechar o fim de semana.';
+    grid.innerHTML = chosen.map(function(c, i){
+      var ev = c.ev;
+      var days = ev.d.split(' ').map(function(d){ return dayLabel[d] || d; }).join(' + ');
+      var desc = ev.desc.length > 190 ? ev.desc.slice(0, 187).trim() + '…' : ev.desc;
+      return '<article class="pick"><img src="' + imgSrc + '" alt="" style="object-position:' + pos[i % 3] + '">'
+        + '<div class="pick-body"><div class="tagrow"><span class="tag tag-coral">' + esc(c.label) + '</span>'
+        + '<span class="tag tag-blue">' + esc(days) + '</span>'
+        + (ev.free ? '<span class="tag tag-teal">Grátis</span>' : '') + '</div>'
+        + '<h3>' + esc(ev.t) + '</h3><p>' + esc(desc) + '</p>'
+        + '<p style="margin-top:10px"><strong>' + esc(ev.time) + '</strong> · 📍 ' + esc(ev.place) + '</p>'
+        + (ev.url ? '<p style="margin-top:10px"><a class="btn btn-link" href="' + ev.url + '" target="_blank" rel="noopener">' + esc(ev.link || 'Detalhes ↗') + '</a></p>' : '')
+        + '</div></article>';
+    }).join('');
+    sec.classList.remove('hidden');
+  }
+  function hideCityPicks(){ document.getElementById('cityPicks').classList.add('hidden'); }
   function applyCityFilter(f){
     var visible = 0;
     cityDays.querySelectorAll('.card').forEach(function(c){
@@ -1703,10 +1760,12 @@ footer a{word-break:break-all}
     agendaVazia.classList.add('hidden');
     agendaCidade.classList.remove('hidden');
     if(agendaCidade.getAttribute('data-city') !== key) renderCity(key);
+    renderCityPicks(key);
     updateSources(key);
   }
   function showNoAgenda(cityName){
     setFloripaVisible(false);
+    hideCityPicks();
     agendaCidade.classList.add('hidden');
     agendaVazia.classList.remove('hidden');
     document.getElementById('vaziaTitle').textContent = 'Ainda não há eventos cadastrados para ' + cityName + ' neste fim de semana';
@@ -1715,6 +1774,7 @@ footer a{word-break:break-all}
   }
   function resetCityView(){
     setFloripaVisible(true);
+    hideCityPicks();
     agendaCidade.classList.add('hidden');
     agendaVazia.classList.add('hidden');
     updateSEOMeta(null);
