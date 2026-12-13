@@ -1407,7 +1407,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   function renderPlan(firedTitle){
     /* Roteiro segue o dia e a data: evento que já acabou sai sozinho, resto em ordem de data */
     var nowMs = Date.now();
-    plan = plan.filter(function(item){ return item.endDate && item.endDate.getTime() > nowMs; });
+    plan = plan.filter(function(item){ return item.endDate && item.endDate.getTime() > nowMs - 36*3600*1000; }); /* roteiro não some ao voltar da agenda: só limpa 36h depois do fim */
     plan.sort(function(a,b){ return a.eventDate - b.eventDate; });
     try{ localStorage.setItem('mjm-roteiro', JSON.stringify(plan.map(function(it){ return {title:it.title,eventDate:it.eventDate.toISOString(),endDate:it.endDate.toISOString(),alarmDate:it.alarmDate.toISOString(),eventLabel:it.eventLabel,alarmLabel:it.alarmLabel,place:it.place,desc:it.desc,url:it.url}; }))); }catch(e){}
     planCount.textContent = plan.length;
@@ -1474,7 +1474,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   try{
     var savedPlan = JSON.parse(localStorage.getItem('mjm-roteiro') || '[]');
     plan = savedPlan.map(function(it){ it.eventDate=new Date(it.eventDate); it.endDate=new Date(it.endDate); it.alarmDate=new Date(it.alarmDate); return it; })
-      .filter(function(it){ return it.endDate.getTime() > Date.now(); });
+      .filter(function(it){ return it.endDate.getTime() > Date.now() - 36*3600*1000; });
     plan.forEach(function(it){
       document.querySelectorAll('.card[data-title]').forEach(function(c){
         if(c.getAttribute('data-title')===it.title){ var b=c.querySelector('.btn-add'); if(b){ b.textContent='✓ No meu roteiro'; b.classList.add('added'); } }
