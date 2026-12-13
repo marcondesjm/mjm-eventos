@@ -1136,7 +1136,14 @@ a.btn.btn-link{
           +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">'+(free?'Grátis':'Ainda dá tempo')+'</span></div>'
           +'<h3>'+(h?h.textContent:'')+'</h3><p>'+(desc?desc.textContent:'')+'</p>'
           +(meta?'<p style="margin-top:10px"><strong>'+meta.textContent.replace(/\s+/g,' ')+'</strong></p>':'')
+          +'<div class="card-foot" style="margin-top:12px"><button class="btn btn-add" type="button">+ Meu roteiro</button></div>'
           +'</div>';
+        (function(card,btn){
+          btn.addEventListener('click',function(){
+            var orig=card.querySelector('.btn-add');
+            if(orig){ orig.click(); btn.textContent=orig.textContent; btn.classList.toggle('added',orig.classList.contains('added')); }
+          });
+        })(c,art.querySelector('.btn-add'));
         picksBox.appendChild(art); visiblePicks.push(art);
       }
     }
