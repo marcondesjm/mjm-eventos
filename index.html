@@ -3109,5 +3109,27 @@ document.addEventListener('click',function(e){
   }).catch(function(){});
 })();
 </script>
+<script>
+(function(){
+  var a=document.getElementById('footerSarava'), b=document.getElementById('footerIntro');
+  if(!a&&!b) return;
+  var textos=[a?a.innerHTML:'',b?b.innerHTML:''].filter(Boolean);
+  if(a)a.style.display='none'; if(b)b.style.display='none';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='pop-mini';
+  btn.innerHTML='<span>ℹ️ Avisos importantes</span><b>Abrir</b>';
+  (a||b).parentNode.insertBefore(btn,(a||b));
+  btn.addEventListener('click',function(){
+    var old=document.getElementById('avisosPop'); if(old){old.remove();return;}
+    var d=document.createElement('div'); d.id='avisosPop';
+    d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
+    d.innerHTML='<div style="max-width:440px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.4);border-radius:20px;padding:22px;color:#F4F8FF;line-height:1.6"><h3 style="margin:0 0 10px">ℹ️ Avisos importantes</h3>'
+      +textos.map(function(t){return '<p style="margin:0 0 10px">'+t+'</p>';}).join('')
+      +'<button id="avisosFechar" style="margin-top:6px;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:12px 22px;border-radius:999px;cursor:pointer">Fechar</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('avisosFechar').addEventListener('click',function(){d.remove();});
+    d.addEventListener('click',function(e){if(e.target===d)d.remove();});
+  });
+})();
+</script>
 </body>
 </html>
