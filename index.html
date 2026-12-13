@@ -477,6 +477,10 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
 .brasil-grid::-webkit-scrollbar{display:none}
 .brasil-grid .mini{flex:0 0 min(82vw,340px);scroll-snap-align:start}
 </style>
+<style>
+#topBtn{position:fixed;right:16px;bottom:150px;z-index:60;width:52px;height:52px;border-radius:50%;border:2px solid #D2FF00;background:#041137;color:#D2FF00;font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);display:none;place-items:center}
+#topBtn.on{display:grid}
+</style>
 </head>
 <body>
 
@@ -2892,10 +2896,10 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   var sec=document.createElement('section');
   sec.className='section'; sec.id='vocePerdeu';
   sec.style.cssText='margin-top:18px;margin-bottom:6px';
-  sec.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#041137;border:1px solid rgba(210,255,0,.55);border-radius:16px;padding:14px 16px;color:#F4F8FF;font-size:16px;line-height:1.35">'
+  sec.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#8F0E1E,#C8102E);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;color:#FFFFFF;font-size:16px;line-height:1.35">'
     +'<strong style="white-space:nowrap">😱 Você perdeu:</strong>'
     +'<span id="perdeuTicker" style="flex:1;min-width:200px;transition:opacity .35s;color:#F4F8FF"></span>'
-    +'<span style="color:#E6EEF9;font-size:14px">Não perde o próximo: <strong style="color:#D2FF00">acessa o site toda semana</strong></span>'
+    +'<span style="color:#FFE9EC;font-size:14px">Não perde o próximo: <strong style="color:#FFFFFF;text-decoration:underline">acessa o site toda semana</strong></span>'
     +'<a href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:#25D366;color:#041137;font-weight:900;text-decoration:none;white-space:nowrap">💬 Mandar pra galera</a>'
     +'</div>';
   var dest=document.getElementById('destaques');
@@ -2960,6 +2964,16 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
     if(g.scrollLeft>=max-10) g.scrollTo({left:0,behavior:'smooth'});
     else g.scrollBy({left:step,behavior:'smooth'});
   },3500);
+})();
+</script>
+<script>
+(function(){
+  var b=document.createElement('button'); b.id='topBtn'; b.type='button'; b.textContent='↑';
+  b.title='Voltar ao topo'; b.setAttribute('aria-label','Voltar ao topo');
+  b.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  document.body.appendChild(b);
+  function on(){ b.classList.toggle('on', window.scrollY>700); }
+  window.addEventListener('scroll',on,{passive:true}); on();
 })();
 </script>
 </body>
