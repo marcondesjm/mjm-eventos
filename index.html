@@ -2947,9 +2947,10 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
         }
       } else if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)) passou=true;
       if(passou){
-      var h=c.querySelector('h4'); if(!h) return;
-      var days=c.getAttribute('data-days').split(' ');
-      past.push({t:h.textContent.trim(),d:days.map(function(x){return dayName[x]||x;}).join(' + ')});
+      var h=c.querySelector('h4')||c.querySelector('h3'); if(!h) return;
+      var dd=c.getAttribute('data-days');
+      var days=dd?dd.split(' '):[];
+      past.push({t:h.textContent.trim(),d:days.length?days.map(function(x){return dayName[x]||x;}).join(' + '):'já passou'});
     }
   });
   if(!past.length) return;
