@@ -448,6 +448,16 @@ a.btn.btn-link{
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B7S4P97T94"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-B7S4P97T94');</script>
 <meta name="yandex-verification" content="e1c4d3c3f8e01505"/>
+<style>
+/* Topo enxuto (13/12/2026): evento primeiro */
+.loc-mini{padding:9px 16px!important;margin:10px 0 2px!important}
+.weather-head{margin:8px 0 0!important;cursor:pointer}
+.weather{margin:8px 0 4px!important}
+.weather .wcard{padding:8px 10px!important}
+#weatherAlert{padding:8px 12px!important;margin:6px 0!important}
+#weatherAlert .alert-media{display:none!important}
+body.topo-enxuto .weather,body.topo-enxuto #weatherAlert{display:none!important}
+</style>
 </head>
 <body>
 
@@ -2896,6 +2906,18 @@ a.btn.btn-link{
   var i=0;
   function show(){ els.forEach(function(e){ e.style.opacity='0'; setTimeout(function(){ e.textContent='😱 Já passou: '+past[i%past.length]; e.style.opacity='1'; },300); }); i++; }
   show(); setInterval(show,3000);
+})();
+</script>
+<script>
+(function(){
+  document.body.classList.add('topo-enxuto');
+  var head=document.querySelector('.weather-head');
+  if(head){ head.title='Toca pra ver a previsão completa';
+    var hint=document.createElement('span'); hint.textContent=' · toca pra abrir ▾'; head.appendChild(hint);
+    head.addEventListener('click',function(){ document.body.classList.toggle('topo-enxuto'); hint.textContent=document.body.classList.contains('topo-enxuto')?' · toca pra abrir ▾':' · toca pra fechar ▴'; });
+  }
+  var strip=document.getElementById('stripRotator'), dest=document.getElementById('destaques');
+  if(strip&&dest&&dest.parentNode) dest.parentNode.insertBefore(strip,dest.nextSibling);
 })();
 </script>
 </body>
