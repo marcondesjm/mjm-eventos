@@ -1113,7 +1113,32 @@ a.btn.btn-link{
     }
   });
   var dest=document.getElementById('destaques');
-  if(dest && !Array.prototype.some.call(dest.querySelectorAll('.pick'),function(pk){return pk.style.display!=='none';})) dest.style.display='none';
+  if(dest){
+    var picksBox=dest.querySelector('.picks');
+    var visiblePicks=Array.prototype.filter.call(dest.querySelectorAll('.pick'),function(pk){return pk.style.display!=='none';});
+    if(!visiblePicks.length) dest.style.display='none';
+    else if(picksBox && visiblePicks.length<3){
+      /* Completa o quadro com os próximos rolês que ainda dá pra ir, pra não ficar vazio */
+      var pickTitles=visiblePicks.map(function(pk){ var h=pk.querySelector('h3'); return h?h.textContent.trim().toLowerCase():''; });
+      var fillers=Array.prototype.filter.call(document.querySelectorAll('.card[data-days]'),function(c){
+        if(!cardRemaining(c)) return false;
+        var t=(c.getAttribute('data-title')||'').toLowerCase();
+        return !pickTitles.some(function(pt){ return pt.indexOf(t.split('—')[0].trim())!==-1 || t.indexOf(pt.split('—')[0].trim())!==-1; });
+      }).sort(function(a,b){ return (b.getAttribute('data-free')==='1')-(a.getAttribute('data-free')==='1'); });
+      var grads=['linear-gradient(120deg,#0a3d91,#0aa6c2)','linear-gradient(120deg,#7b1fa2,#e1306c)'];
+      for(var fi=0; fi<fillers.length && visiblePicks.length<3; fi++){
+        var c=fillers[fi], h=c.querySelector('h4'), desc=c.querySelector('p'), meta=c.querySelector('.meta');
+        var art=document.createElement('article'); art.className='pick';
+        var free=c.getAttribute('data-free')==='1';
+        art.innerHTML='<div style="height:180px;background:'+grads[fi%2]+';display:flex;align-items:center;justify-content:center;font-size:54px">'+(free?'🆓':'🎉')+'</div>'
+          +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">'+(free?'Grátis':'Ainda dá tempo')+'</span></div>'
+          +'<h3>'+(h?h.textContent:'')+'</h3><p>'+(desc?desc.textContent:'')+'</p>'
+          +(meta?'<p style="margin-top:10px"><strong>'+meta.textContent.replace(/\s+/g,' ')+'</strong></p>':'')
+          +'</div>';
+        picksBox.appendChild(art); visiblePicks.push(art);
+      }
+    }
+  }
 
   /* TOAST + ALARM */
   var toastEl = document.getElementById('toast');
