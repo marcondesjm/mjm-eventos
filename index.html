@@ -633,6 +633,7 @@ a.btn.btn-link{
     <div id="planActions" class="plan-actions hidden">
       <button class="btn btn-lime" id="btnIcsAll" type="button">📅 Agendar roteiro na agenda do celular</button>
       <button class="btn btn-ghost-light" id="btnPlanView2" type="button">✦ Ver e agendar evento por evento</button>
+      <button class="btn chip-whats" id="btnSharePlan" type="button">💬 Mandar meu roteiro pra galera</button>
     </div>
     <div id="planNote" class="plan-note hidden">O botão verde baixa um arquivo <strong>.ics</strong> com todos os eventos do roteiro e o lembrete de 2 horas antes em cada um — é só abrir o arquivo e confirmar no Google Agenda, na agenda do Samsung ou no Calendário do iPhone. Pra um evento só, toca em “Ver e agendar evento por evento”: lá tem o botão direto do <strong>Google Agenda</strong> e o da agenda do celular em cada item.</div>
   </section>
@@ -2690,6 +2691,52 @@ a.btn.btn-link{
   }
   Promise.all(jobs).then(refreshStats).catch(function(){});
   setInterval(function(){ if(!document.hidden) refreshStats(); },45000);
+})();
+</script>
+<script>
+(function(){
+  var PANEL='https://mjm-eventos.vercel.app/?utm_source=whatsapp';
+  function wa(text){ return 'https://wa.me/?text='+encodeURIComponent(text); }
+  function titleOf(el){ var h=el.querySelector('h3,h4'); return h?h.textContent.trim():''; }
+  function addShare(el){
+    if(!el || el.querySelector('.btn-share-wa')) return;
+    var foot=el.querySelector('.card-foot')||el.querySelector('.pick-body')||el;
+    var a=document.createElement('a');
+    a.className='btn btn-share-wa'; a.target='_blank'; a.rel='noopener';
+    a.textContent='💬 Mandar pra galera';
+    a.style.cssText='background:#25D366;color:#041137;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;margin-top:8px';
+    a.href=wa('🎉 Bora nesse rolê? '+titleOf(el)+'\nVê os detalhes e monta teu roteiro do fim de semana aqui: '+PANEL);
+    foot.appendChild(a);
+  }
+  function scan(){ document.querySelectorAll('.card,.pick').forEach(addShare); countdown(); }
+  /* Contagem regressiva nos destaques de hoje */
+  function countdown(){
+    var today={5:'SEX',6:'SÁB',0:'DOM'}[new Date().getDay()]; if(!today) return;
+    document.querySelectorAll('.pick').forEach(function(pk){
+      var t=(pk.textContent||'').toUpperCase();
+      var badge=pk.querySelector('.countdown-badge');
+      var m=t.match(new RegExp(today+'[^0-9]{0,6}(\\d{1,2})H(\\d{2})?'));
+      if(!m){ if(badge) badge.remove(); return; }
+      var now=new Date(), start=parseInt(m[1],10)*60+parseInt(m[2]||'0',10), nowMin=now.getHours()*60+now.getMinutes();
+      var diff=start-nowMin;
+      if(diff<=0 || diff>720){ if(badge) badge.remove(); return; }
+      var label='⏰ Começa em '+(diff>=60?Math.floor(diff/60)+'h'+(diff%60?String(diff%60).padStart(2,'0'):''):diff+' min');
+      if(!badge){ badge=document.createElement('span'); badge.className='countdown-badge';
+        badge.style.cssText='display:inline-block;background:#E30613;color:#fff;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;margin:8px 0 0';
+        var body=pk.querySelector('.pick-body'); if(body) body.insertBefore(badge,body.firstChild); }
+      if(badge.textContent!==label) badge.textContent=label;
+    });
+  }
+  scan();
+  new MutationObserver(function(){ scan(); }).observe(document.body,{childList:true,subtree:true});
+  setInterval(countdown,60000);
+  var btn=document.getElementById('btnSharePlan');
+  if(btn) btn.addEventListener('click',function(){
+    var items=Array.prototype.map.call(document.querySelectorAll('#planList li'),function(li){
+      return '• '+li.textContent.replace('✓','').split('🔔')[0].trim(); });
+    var text='✦ Meu roteiro do fim de semana:\n'+(items.length?items.join('\n'):'(montando ainda)')+'\n\nMonta o teu também: '+PANEL;
+    window.open(wa(text),'_blank','noopener');
+  });
 })();
 </script>
 </body>
