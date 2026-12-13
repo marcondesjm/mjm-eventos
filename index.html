@@ -1134,6 +1134,7 @@ a.btn.btn-link{
         var art=document.createElement('article'); art.className='pick';
         var free=c.getAttribute('data-free')==='1';
         var fimg=FILLER_IMAGES[c.getAttribute('data-title')||''];
+        if(!fimg) continue; /* nunca destaque com degradê/placeholder: só foto real */
         art.innerHTML=(fimg?'<img src="'+fimg+'" alt="'+(h?h.textContent:'')+'" style="width:100%;height:180px;object-fit:cover;display:block">':'<div style="height:180px;background:'+grads[fi%2]+';display:flex;align-items:center;justify-content:center;font-size:54px">'+(free?'🆓':'🎉')+'</div>')
           +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">'+(free?'Grátis':'Ainda dá tempo')+'</span></div>'
           +'<h3>'+(h?h.textContent:'')+'</h3><p>'+(desc?desc.textContent:'')+'</p>'
