@@ -3035,5 +3035,35 @@ document.addEventListener('click',function(e){
   footer.parentNode.insertBefore(d,footer);
 })();
 </script>
+<script>
+/* Evento que já acabou: botão vira "Já passou" sozinho (confere a cada minuto) */
+(function(){
+  var dayMap={sex:11,sab:12,dom:13};
+  function fimDoEvento(card){
+    var days=(card.getAttribute('data-days')||'sex').trim().split(/\s+/);
+    var day=dayMap[days[days.length-1]]||11;
+    var meta=card.querySelector('.meta'); var t=meta?meta.textContent:'';
+    var m=t.match(/(\d{1,2})h(\d{2})?/); var h=m?parseInt(m[1],10):10, min=(m&&m[2])?parseInt(m[2],10):0;
+    var start=Date.UTC(2026,11,day,h+3,min);
+    var end=start+2*3600*1000;
+    var em=t.match(/às\s*(\d{1,2})h(\d{2})?/);
+    if(em){ var eh=parseInt(em[1],10), emin=em[2]?parseInt(em[2],10):0;
+      if(eh!==h||emin!==min){ end=Date.UTC(2026,11,day,eh+3,emin); if(end<=start) end+=24*3600*1000; } }
+    return end;
+  }
+  function confere(){
+    var agora=Date.now();
+    document.querySelectorAll('.card[data-days]').forEach(function(card){
+      if(fimDoEvento(card)>agora) return;
+      card.querySelectorAll('.btn-add').forEach(function(b){
+        if(b.classList.contains('added')) return;
+        b.disabled=true; b.textContent='⏰ Já passou';
+        b.style.opacity='.55'; b.style.cursor='default';
+      });
+    });
+  }
+  confere(); setInterval(confere,60000);
+})();
+</script>
 </body>
 </html>
