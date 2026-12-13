@@ -3110,7 +3110,7 @@ document.addEventListener('click',function(e){
     var el=document.createElement('div');
     el.style.cssText='margin:14px auto;max-width:640px;background:rgba(210,255,0,.08);border:1px dashed rgba(210,255,0,.55);border-radius:20px;padding:20px;text-align:center;color:var(--ink,#F4F8FF)';
     var msg=encodeURIComponent('Oi! Sou de '+cidade+' e quero minha cidade ou meu evento no MJM Eventos 🙏');
-    el.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">📍 Você é de '+cidade+'?</h3><p style="margin:0 auto 14px;max-width:440px;line-height:1.5;opacity:.92">Sua cidade ainda não entrou na agenda. Pede aqui que a gente coloca — e aí você divulga pros seus.</p><a href="https://wa.me/5548996029392?text='+msg+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:13px 22px;border-radius:999px;text-decoration:none">🙏 Minha cidade ou meu evento aqui</a>';
+    el.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">📍 Você é de '+cidade+'?</h3><p style="margin:0 auto 14px;max-width:440px;line-height:1.5;opacity:.92">Sua cidade ainda não entrou na agenda. Pede aqui que a gente coloca — e aí você divulga pros seus.</p><a href="https://wa.me/5548996029392?text='+msg+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:13px 22px;border-radius:999px;text-decoration:none">🙏 Minha cidade ou meu evento aqui — grátis</a>';
     footer.parentNode.insertBefore(el,footer);
   }).catch(function(){});
 })();
@@ -3172,7 +3172,7 @@ document.addEventListener('click',function(e){
       d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
         +'<button id="buscaPopX" aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(244,248,255,.5);background:none;color:#F4F8FF;font-size:18px;font-weight:900;cursor:pointer;line-height:1">✕</button>'
         +'<div style="font-size:36px;text-align:center">🔎</div><h3 style="margin:8px 0;text-align:center">Não achou “'+q.replace(/</g,'&lt;')+'”?</h3>'
-        +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Cadastra o evento aqui mesmo — leva 30 segundos.</p>'
+        +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Cadastra o evento aqui mesmo, grátis — leva 30 segundos.</p>'
         +'<input id="cadNome" placeholder="Nome do evento" value="'+q.replace(/"/g,'&quot;')+'" style="'+inpStyle+'">'
         +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando?</label><div style="display:flex;gap:8px"><input id="cadData" type="date" style="'+inpStyle+'flex:1.4"><input id="cadHora" type="time" style="'+inpStyle+'flex:1"></div>'
         +'<input id="cadOnde" placeholder="Onde? Local e cidade" style="'+inpStyle+'">'
@@ -3239,7 +3239,7 @@ document.addEventListener('click',function(e){
     d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
       +'<button id="cidX" aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(244,248,255,.5);background:none;color:#F4F8FF;font-size:18px;font-weight:900;cursor:pointer;line-height:1">✕</button>'
       +'<div style="font-size:36px;text-align:center">📍</div><h3 style="margin:8px 0;text-align:center">Sua cidade na agenda</h3>'
-      +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Preenche aqui — leva 30 segundos.</p>'
+      +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Preenche aqui, grátis — leva 30 segundos.</p>'
       +'<input id="cidNome" placeholder="Sua cidade" value="'+cidade.replace(/"/g,'&quot;')+'" style="'+inp+'">'
       +'<input id="cidEvento" placeholder="Tem um evento? Nome dele (opcional)" style="'+inp+'">'
       +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando? (opcional)</label><div style="display:flex;gap:8px"><input id="cidData" type="date" style="'+inp+'flex:1.4"><input id="cidHora" type="time" style="'+inp+'flex:1"></div>'
