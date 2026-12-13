@@ -3065,5 +3065,33 @@ document.addEventListener('click',function(e){
   confere(); setInterval(confere,60000);
 })();
 </script>
+<script>
+/* Quem é de cidade ainda sem agenda: convite pra pedir a cidade dele */
+(function(){
+  fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    var cidade=(d&&d.city)||''; if(!cidade) return;
+    var conhecidas=['São José','Florianópolis','Palhoça','Biguaçu','São Paulo','Rio de Janeiro','Belo Horizonte','Salvador','Recife','Fortaleza','Curitiba','Porto Alegre','Brasília','Manaus','Belém'];
+    if(conhecidas.indexOf(cidade)>-1) return;
+    var footer=document.querySelector('footer'); if(!footer) return;
+    var el=document.createElement('div');
+    el.style.cssText='margin:14px auto;max-width:640px;background:rgba(210,255,0,.08);border:1px dashed rgba(210,255,0,.55);border-radius:20px;padding:20px;text-align:center;color:var(--ink,#F4F8FF)';
+    var msg=encodeURIComponent('Oi! Sou de '+cidade+' e quero a agenda do fim de semana da minha cidade no MJM Eventos 🙏');
+    el.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">📍 Você é de '+cidade+'?</h3><p style="margin:0 auto 14px;max-width:440px;line-height:1.5;opacity:.92">Sua cidade ainda não entrou na agenda. Pede aqui que a gente coloca — e aí você divulga pros seus.</p><a href="https://wa.me/5548996029392?text='+msg+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:13px 22px;border-radius:999px;text-decoration:none">🙏 Quero minha cidade aqui</a>';
+    footer.parentNode.insertBefore(el,footer);
+  }).catch(function(){});
+})();
+</script>
+<script>
+/* Divulgação personalizada: a mensagem de compartilhar leva a cidade de quem manda */
+(function(){
+  fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    var cidade=(d&&d.city)||''; if(!cidade) return;
+    document.querySelectorAll('a[href*="wa.me/?text="]').forEach(function(a){
+      var msg='Sem plano pro fim de semana em '+cidade+'? 😱 Aqui tem os rolês da cidade — show, feira, evento grátis e lembrete pra não perder: https://mjm-eventos.vercel.app';
+      a.href='https://wa.me/?text='+encodeURIComponent(msg);
+    });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
