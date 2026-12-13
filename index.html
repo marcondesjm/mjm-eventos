@@ -2933,8 +2933,20 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   var rem=window.__mjmRemaining||['sex','sab','dom'];
   var dayName={sex:'Sexta',sab:'Sábado',dom:'Domingo'};
   var past=[];
-  document.querySelectorAll('.card[data-days]').forEach(function(c){
-    if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)){
+  document.querySelectorAll('.card[data-days], .pick').forEach(function(c){
+    var passou=false;
+      if(c.classList.contains('pick')){
+        var t=(c.querySelector('.tagrow')||{}).textContent||'';
+        var ordem={sex:5,sab:6,dom:0}, hoje=new Date().getDay();
+        var dias=[]; if(/sex/i.test(t))dias.push(5); if(/s[áa]b/i.test(t))dias.push(6); if(/dom/i.test(t))dias.push(0);
+        var pos=function(d){return d===0?7:d;};
+        if(dias.length && dias.every(function(d){return pos(d)<pos(hoje);})) passou=true;
+        else if(dias.indexOf(hoje)!==-1 && !dias.some(function(d){return pos(d)>pos(hoje);})){
+          var mh=t.match(/(\d{1,2})h/); var agora=new Date();
+          if(mh && agora.getHours()*60+agora.getMinutes() > parseInt(mh[1],10)*60+120) passou=true;
+        }
+      } else if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)) passou=true;
+      if(passou){
       var h=c.querySelector('h4'); if(!h) return;
       var days=c.getAttribute('data-days').split(' ');
       past.push({t:h.textContent.trim(),d:days.map(function(x){return dayName[x]||x;}).join(' + ')});
@@ -2969,8 +2981,20 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
 (function(){
   var els=document.querySelectorAll('.perdeu-rotator'); if(!els.length) return;
   var past=[]; var dayName={sex:'Sexta',sab:'Sábado',dom:'Domingo'};
-  document.querySelectorAll('.card[data-days]').forEach(function(c){
-    if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)){
+  document.querySelectorAll('.card[data-days], .pick').forEach(function(c){
+    var passou=false;
+      if(c.classList.contains('pick')){
+        var t=(c.querySelector('.tagrow')||{}).textContent||'';
+        var ordem={sex:5,sab:6,dom:0}, hoje=new Date().getDay();
+        var dias=[]; if(/sex/i.test(t))dias.push(5); if(/s[áa]b/i.test(t))dias.push(6); if(/dom/i.test(t))dias.push(0);
+        var pos=function(d){return d===0?7:d;};
+        if(dias.length && dias.every(function(d){return pos(d)<pos(hoje);})) passou=true;
+        else if(dias.indexOf(hoje)!==-1 && !dias.some(function(d){return pos(d)>pos(hoje);})){
+          var mh=t.match(/(\d{1,2})h/); var agora=new Date();
+          if(mh && agora.getHours()*60+agora.getMinutes() > parseInt(mh[1],10)*60+120) passou=true;
+        }
+      } else if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)) passou=true;
+      if(passou){
       var h=c.querySelector('h4'); if(h) past.push(h.textContent.trim()+' · '+c.getAttribute('data-days').split(' ').map(function(x){return dayName[x]||x;}).join(' + '));
     }
   });
@@ -3330,9 +3354,21 @@ window.cpfValido=function(cpf){
 /* Evento que já passou: selo visível no card */
 (function(){
   function marcar(){
-    document.querySelectorAll('.card[data-days]').forEach(function(c){
+    document.querySelectorAll('.card[data-days], .pick').forEach(function(c){
       if(c.querySelector('[data-ja-passou]')) return;
-      if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)){
+      var passou=false;
+      if(c.classList.contains('pick')){
+        var t=(c.querySelector('.tagrow')||{}).textContent||'';
+        var ordem={sex:5,sab:6,dom:0}, hoje=new Date().getDay();
+        var dias=[]; if(/sex/i.test(t))dias.push(5); if(/s[áa]b/i.test(t))dias.push(6); if(/dom/i.test(t))dias.push(0);
+        var pos=function(d){return d===0?7:d;};
+        if(dias.length && dias.every(function(d){return pos(d)<pos(hoje);})) passou=true;
+        else if(dias.indexOf(hoje)!==-1 && !dias.some(function(d){return pos(d)>pos(hoje);})){
+          var mh=t.match(/(\d{1,2})h/); var agora=new Date();
+          if(mh && agora.getHours()*60+agora.getMinutes() > parseInt(mh[1],10)*60+120) passou=true;
+        }
+      } else if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)) passou=true;
+      if(passou){
         var img=c.querySelector('img');
         var wrap=img?img.parentElement:c;
         if(getComputedStyle(wrap).position==='static') wrap.style.position='relative';
