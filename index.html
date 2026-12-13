@@ -3405,5 +3405,14 @@ window.cpfValido=function(cpf){
   setInterval(mostrar,9000);
 })();
 </script>
+<script>
+/* Faixa rotativa (Praias/Anuncie) depois dos eventos, antes do rodapé */
+(function(){
+  var footer=document.querySelector('footer'); if(!footer) return;
+  document.querySelectorAll('.praias-strip').forEach(function(el){
+    footer.parentNode.insertBefore(el,footer);
+  });
+})();
+</script>
 </body>
 </html>
