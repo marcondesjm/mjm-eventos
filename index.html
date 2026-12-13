@@ -3025,5 +3025,15 @@ document.addEventListener('click',function(e){
   if(card) card.click();
 });
 </script>
+<script>
+(function(){
+  var footer=document.querySelector('footer'); if(!footer) return;
+  var d=document.createElement('div');
+  d.style.cssText='margin:18px auto;max-width:640px;background:linear-gradient(135deg,#041137,#0B2A6B);border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:22px;text-align:center;color:#F4F8FF';
+  var msg=encodeURIComponent('Sem plano pro fim de semana? 😱 Aqui tem os rolês da cidade — show, feira, evento grátis e até lembrete pra não perder: https://mjm-eventos.vercel.app');
+  d.innerHTML='<div style="font-size:30px">📣</div><h3 style="margin:8px 0;font-size:20px">Ajuda a divulgar?</h3><p style="margin:0 auto 14px;max-width:440px;line-height:1.5;opacity:.92">Manda pra galera que sempre pergunta “o que tem pra fazer?”. Um toque e pronto.</p><a href="https://wa.me/?text='+msg+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:14px 24px;border-radius:999px;text-decoration:none">💬 Mandar no WhatsApp</a>';
+  footer.parentNode.insertBefore(d,footer);
+})();
+</script>
 </body>
 </html>
