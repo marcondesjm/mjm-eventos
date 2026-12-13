@@ -1094,6 +1094,21 @@ a.btn.btn-link{
     if(todayKey) ch.setAttribute('aria-pressed', f===todayKey?'true':'false');
   });
   if(todayKey) applyFilter(todayKey);
+  /* Destaques que já passaram somem também */
+  document.querySelectorAll('#destaques .pick').forEach(function(pk){
+    var t=(pk.textContent||'').toUpperCase(), days=[];
+    if(/SEX/.test(t)) days.push('sex'); if(/SÁB|SAB/.test(t)) days.push('sab'); if(/DOM/.test(t)) days.push('dom');
+    if(days.length && !days.some(function(d){return remainingDays.indexOf(d)!==-1;})) pk.style.display='none';
+    else if(todayKey && days.length===1 && days[0]===todayKey){
+      var m=t.match(/(\d{1,2})H(\d{2})?\s*(?:ÀS|-|–|A)\s*(\d{1,2})H(\d{2})?/);
+      var now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), endMin=null;
+      if(m){ endMin=parseInt(m[3],10)*60+parseInt(m[4]||'0',10); if(endMin<parseInt(m[1],10)*60) endMin+=1440; }
+      else { var m2=t.match(/·\s*(\d{1,2})H(\d{2})?/); if(m2) endMin=parseInt(m2[1],10)*60+parseInt(m2[2]||'0',10)+120; }
+      if(endMin!==null && nowMin>endMin) pk.style.display='none';
+    }
+  });
+  var dest=document.getElementById('destaques');
+  if(dest && !Array.prototype.some.call(dest.querySelectorAll('.pick'),function(pk){return pk.style.display!=='none';})) dest.style.display='none';
 
   /* TOAST + ALARM */
   var toastEl = document.getElementById('toast');
@@ -2058,7 +2073,23 @@ a.btn.btn-link{
     var grid = document.getElementById('cityPicksGrid');
     var cd = CITY_DATA[key];
     if(!cd || !cd.events.length){ sec.classList.add('hidden'); return; }
-    var sorted = cd.events.slice().sort(function(a,b){ return pickScore(b) - pickScore(a); });
+    var remDays = window.__mjmRemaining || ['sex','sab','dom'];
+    var todayK = window.__mjmTodayKey || null;
+    function evRemaining(ev){
+      var days = ev.d.split(' ');
+      if(!days.some(function(d){ return remDays.indexOf(d) !== -1; })) return false;
+      if(todayK && days.length === 1 && days[0] === todayK){
+        var txt = (ev.time || '') + ' ' + (ev.desc || '');
+        var m = txt.match(/(\d{1,2})h(\d{2})?\s*(?:às|-|–|a)\s*(\d{1,2})h(\d{2})?/i);
+        var now = new Date(), nowMin = now.getHours()*60 + now.getMinutes(), endMin = null;
+        if(m){ endMin = parseInt(m[3],10)*60 + parseInt(m[4]||'0',10); if(endMin < parseInt(m[1],10)*60) endMin += 1440; }
+        else { var m2 = txt.match(/(\d{1,2})h(\d{2})?/i); if(m2) endMin = parseInt(m2[1],10)*60 + parseInt(m2[2]||'0',10) + 120; }
+        if(endMin !== null && nowMin > endMin) return false;
+      }
+      return true;
+    }
+    var sorted = cd.events.filter(evRemaining).sort(function(a,b){ return pickScore(b) - pickScore(a); });
+    if(!sorted.length){ sec.classList.add('hidden'); return; }
     var chosen = [];
     function take(ev, label){ if(ev && chosen.every(function(c){ return c.ev !== ev; }) && chosen.length < 3) chosen.push({ ev: ev, label: label }); }
     take(sorted[0], 'O grande');
