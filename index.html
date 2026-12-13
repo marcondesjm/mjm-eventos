@@ -2998,5 +2998,25 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   hero.parentNode.insertBefore(b,hero.nextSibling);
 })();
 </script>
+<script>
+(function(){
+  function aviso(){
+    var old=document.getElementById('protecaoAviso'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='protecaoAviso';
+    d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,17,55,.92);display:grid;place-items:center;padding:24px;text-align:center';
+    d.innerHTML='<div style="max-width:420px;color:#F4F8FF;font-family:inherit"><div style="font-size:44px">🔒</div><h2 style="margin:10px 0">Esse site é protegido</h2><p style="line-height:1.5;opacity:.92">O código e o conteúdo daqui são da MJM Digital. Quer um site assim pra sua empresa — ou anunciar aqui e aparecer pra quem procura rolê no fim de semana?</p><a href="https://wa.me/5548996029392?text=Oi!%20Quero%20anunciar%20no%20MJM%20Eventos%20%2F%20um%20site%20assim" target="_blank" rel="noopener" style="display:inline-block;margin:14px 6px 0;background:#D2FF00;color:#041137;font-weight:900;padding:14px 22px;border-radius:999px;text-decoration:none">📲 Anunciar / pedir meu site</a><br><button id="protecaoFechar" style="margin-top:16px;background:none;border:1px solid rgba(244,248,255,.5);color:#F4F8FF;padding:10px 20px;border-radius:999px;font-weight:700;cursor:pointer">Voltar pro site</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('protecaoFechar').addEventListener('click',function(){ d.remove(); });
+    d.addEventListener('click',function(e){ if(e.target===d) d.remove(); });
+  }
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); aviso(); });
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase();
+    if(e.key==='F12' || ((e.ctrlKey||e.metaKey) && e.shiftKey && ['i','j','c'].indexOf(k)>-1) || ((e.ctrlKey||e.metaKey) && k==='u')){
+      e.preventDefault(); aviso();
+    }
+  });
+})();
+</script>
 </body>
 </html>
