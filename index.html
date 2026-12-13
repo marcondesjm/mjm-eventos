@@ -482,7 +482,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
 #topBtn.on{display:grid}
 </style>
 <style>
-.filters{position:relative}
+.filters{position:sticky;top:0;z-index:30}
 .filters::after{content:'›';position:absolute;right:2px;top:50%;transform:translateY(-50%);width:34px;height:44px;display:grid;place-items:center;font-size:30px;font-weight:900;color:#D2FF00;background:linear-gradient(90deg,transparent,var(--bg) 55%);pointer-events:none;animation:filterHint 1.2s ease-in-out infinite alternate}
 @keyframes filterHint{from{padding-left:0}to{padding-left:8px}}
 </style>
