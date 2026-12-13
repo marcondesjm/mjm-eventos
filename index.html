@@ -2761,7 +2761,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
     jobs.push(hit(diaKey));
     jobs.push(fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       var c=slug(d&&d.city); if(!CITY[c]) c='outras'; return hit('cidade-'+c);
-    }).catch(function(){return null;}));
+    }).catch(function(){return hit('cidade-outras');}));
   }
   function getSeq(keys){
     var out=new Array(keys.length);
@@ -2795,7 +2795,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
         el.innerHTML='👀 <strong>'+total.toLocaleString('pt-BR')+' pessoas acessaram</strong>'
           +(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')
           +(srcTop?'<br>Vieram de: '+srcTop:'')
-          +(cityTop?'<br>Acessaram de: '+cityTop:'')
+          +(cityTop?'<br>Acessaram de: '+cityTop+' <span style="opacity:.75">(cidade identificada)</span>':'')
           +'<br><span style="opacity:.75">Contando desde 12/12/2026 · atualizado às '+hora+' · atualiza sozinho a cada 45s</span>';
         el.hidden=false;
       }
