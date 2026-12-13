@@ -3091,8 +3091,8 @@ document.addEventListener('click',function(e){
     var footer=document.querySelector('footer'); if(!footer) return;
     var el=document.createElement('div');
     el.style.cssText='margin:14px auto;max-width:640px;background:rgba(210,255,0,.08);border:1px dashed rgba(210,255,0,.55);border-radius:20px;padding:20px;text-align:center;color:var(--ink,#F4F8FF)';
-    var msg=encodeURIComponent('Oi! Sou de '+cidade+' e quero a agenda do fim de semana da minha cidade no MJM Eventos 🙏');
-    el.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">📍 Você é de '+cidade+'?</h3><p style="margin:0 auto 14px;max-width:440px;line-height:1.5;opacity:.92">Sua cidade ainda não entrou na agenda. Pede aqui que a gente coloca — e aí você divulga pros seus.</p><a href="https://wa.me/5548996029392?text='+msg+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:13px 22px;border-radius:999px;text-decoration:none">🙏 Quero minha cidade aqui</a>';
+    var msg=encodeURIComponent('Oi! Sou de '+cidade+' e quero minha cidade ou meu evento no MJM Eventos 🙏');
+    el.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">📍 Você é de '+cidade+'?</h3><p style="margin:0 auto 14px;max-width:440px;line-height:1.5;opacity:.92">Sua cidade ainda não entrou na agenda. Pede aqui que a gente coloca — e aí você divulga pros seus.</p><a href="https://wa.me/5548996029392?text='+msg+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:13px 22px;border-radius:999px;text-decoration:none">🙏 Minha cidade ou meu evento aqui</a>';
     footer.parentNode.insertBefore(el,footer);
   }).catch(function(){});
 })();
