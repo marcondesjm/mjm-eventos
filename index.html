@@ -471,6 +471,12 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
 <script>
 (function(){try{var t=localStorage.getItem('mjm-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
+<style>
+/* Cidades em slide passando (13/12/2026) */
+.brasil-grid{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.brasil-grid::-webkit-scrollbar{display:none}
+.brasil-grid .mini{flex:0 0 min(82vw,340px);scroll-snap-align:start}
+</style>
 </head>
 <body>
 
@@ -2940,6 +2946,20 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   function paint(){ b.textContent=cur()==='dark'?'☀️':'🌙'; b.title=cur()==='dark'?'Mudar pra claro':'Mudar pra escuro'; b.setAttribute('aria-label',b.title); }
   b.addEventListener('click',function(){ var n=cur()==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',n); try{localStorage.setItem('mjm-theme',n);}catch(e){} paint(); });
   document.body.appendChild(b); paint();
+})();
+</script>
+<script>
+(function(){
+  var g=document.querySelector('.brasil-grid'); if(!g) return;
+  var paused=false;
+  ['pointerdown','touchstart','wheel'].forEach(function(ev){ g.addEventListener(ev,function(){paused=true; setTimeout(function(){paused=false;},6000);},{passive:true}); });
+  setInterval(function(){
+    if(paused||document.hidden) return;
+    var card=g.querySelector('.mini'); if(!card) return;
+    var step=card.offsetWidth+14, max=g.scrollWidth-g.clientWidth;
+    if(g.scrollLeft>=max-10) g.scrollTo({left:0,behavior:'smooth'});
+    else g.scrollBy({left:step,behavior:'smooth'});
+  },3500);
 })();
 </script>
 </body>
