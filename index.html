@@ -3189,6 +3189,8 @@ document.addEventListener('click',function(e){
         +'<input id="cadOnde" placeholder="Onde? Local e cidade" style="'+inpStyle+'">'
         +'<input id="cadLink" placeholder="Link do evento (se tiver)" style="'+inpStyle+'">'
         +'<input id="cadFoto" placeholder="Link da foto do evento (se tiver)" style="'+inpStyle+'">'
+        +'<input id="cadPessoa" placeholder="Seu nome completo *" style="'+inpStyle+'">'
+        +'<input id="cadCpf" placeholder="Seu CPF *" inputmode="numeric" style="'+inpStyle+'">'
         +'<input id="cadWhats" placeholder="Seu WhatsApp *" style="'+inpStyle+'">'
         +'<label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:13px;line-height:1.45;cursor:pointer"><input id="cadLgpd" type="checkbox" style="width:20px;height:20px;flex:none;accent-color:#D2FF00"> Estou ciente e autorizo o uso dos meus dados só pra divulgar este evento, conforme a Lei de Proteção de Dados (LGPD).</label>'
         +'<label style="display:flex;gap:10px;align-items:center;margin:0 0 14px;font-weight:700;cursor:pointer"><input id="cad18" type="checkbox" style="width:20px;height:20px;accent-color:#D2FF00"> 🔞 Evento para maiores de 18 anos</label>'
@@ -3196,13 +3198,15 @@ document.addEventListener('click',function(e){
         +'<div style="text-align:center"><button id="buscaPopFechar" style="margin-top:14px;background:none;border:1px solid rgba(244,248,255,.5);color:#F4F8FF;padding:10px 20px;border-radius:999px;font-weight:700;cursor:pointer">Continuar procurando</button></div></div>';
       document.body.appendChild(d);
       document.getElementById('cadEnviar').addEventListener('click',function(){
+        if(document.getElementById('cadPessoa').value.trim().split(/\s+/).length<2){alert('Coloca teu nome completo 🙏');return;}
+        if(!cpfValido(document.getElementById('cadCpf').value)){alert('CPF inválido — confere os números 🙏');return;}
         if(document.getElementById('cadWhats').value.replace(/\D/g,'').length<10){alert('Coloca teu WhatsApp com DDD pra gente falar contigo 🙏');return;}
         if(!document.getElementById('cadLgpd').checked){alert('Marca a caixinha da Lei de Proteção de Dados pra enviar 🙏');return;}
         var nome=document.getElementById('cadNome').value.trim()||q;
         var _d=document.getElementById('cadData').value,_h=document.getElementById('cadHora').value;var quando=_d?(_d.split('-').reverse().join('/')+(_h?' às '+_h:'')):'';
         var onde=document.getElementById('cadOnde').value.trim();
         var link=document.getElementById('cadLink').value.trim();
-        var texto=(document.getElementById('cad18').checked?'🔞 +18 | ':'')+'Evento: '+nome+(quando?' | Quando: '+quando:'')+(onde?' | Onde: '+onde:'')+(link?' | Link: '+link:'')+(document.getElementById('cadFoto').value.trim()?' | Foto: '+document.getElementById('cadFoto').value.trim():'')+(document.getElementById('cadWhats').value.trim()?' | WhatsApp contato: '+document.getElementById('cadWhats').value.trim():'')+' | LGPD: ciente';
+        var texto=(document.getElementById('cad18').checked?'🔞 +18 | ':'')+'Evento: '+nome+(quando?' | Quando: '+quando:'')+(onde?' | Onde: '+onde:'')+(link?' | Link: '+link:'')+(document.getElementById('cadFoto').value.trim()?' | Foto: '+document.getElementById('cadFoto').value.trim():'')+(document.getElementById('cadWhats').value.trim()?' | WhatsApp contato: '+document.getElementById('cadWhats').value.trim():'')+' | Divulgado por: '+document.getElementById('cadPessoa').value.trim()+' | CPF validado ***.***.***-'+document.getElementById('cadCpf').value.replace(/\D/g,'').slice(-2)+' | Divulgado por: '+document.getElementById('cidPessoa').value.trim()+' | CPF validado ***.***.***-'+document.getElementById('cidCpf').value.replace(/\D/g,'').slice(-2)+' | LGPD: ciente';
         enviarCadastro('Novo evento MJM Eventos',texto,d);
       });
       document.getElementById('buscaPopFechar').addEventListener('click',function(){d.remove();});
@@ -3261,6 +3265,8 @@ document.addEventListener('click',function(e){
       +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando? (opcional)</label><div style="display:flex;gap:8px"><input id="cidData" type="date" style="'+inp+'flex:1.4"><input id="cidHora" type="time" style="'+inp+'flex:1"></div>'
       +'<input id="cidLink" placeholder="Link do evento (se tiver)" style="'+inp+'">'
       +'<input id="cidFoto" placeholder="Link da foto do evento (se tiver)" style="'+inp+'">'
+      +'<input id="cidPessoa" placeholder="Seu nome completo *" style="'+inp+'">'
+      +'<input id="cidCpf" placeholder="Seu CPF *" inputmode="numeric" style="'+inp+'">'
       +'<input id="cidWhats" placeholder="Seu WhatsApp *" style="'+inp+'">'
       +'<label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:13px;line-height:1.45;cursor:pointer"><input id="cidLgpd" type="checkbox" style="width:20px;height:20px;flex:none;accent-color:#D2FF00"> Estou ciente e autorizo o uso dos meus dados só pra divulgar este evento, conforme a Lei de Proteção de Dados (LGPD).</label>'
       +'<label style="display:flex;gap:10px;align-items:center;margin:0 0 14px;font-weight:700;cursor:pointer"><input id="cid18" type="checkbox" style="width:20px;height:20px;accent-color:#D2FF00"> 🔞 Evento para maiores de 18 anos</label>'
@@ -3269,6 +3275,8 @@ document.addEventListener('click',function(e){
     d.addEventListener('click',function(ev){if(ev.target===d)d.remove();});
     document.getElementById('cidX').addEventListener('click',function(){d.remove();});
     document.getElementById('cidEnviar').addEventListener('click',function(){
+      if(document.getElementById('cidPessoa').value.trim().split(/\s+/).length<2){alert('Coloca teu nome completo 🙏');return;}
+      if(!cpfValido(document.getElementById('cidCpf').value)){alert('CPF inválido — confere os números 🙏');return;}
       if(document.getElementById('cidWhats').value.replace(/\D/g,'').length<10){alert('Coloca teu WhatsApp com DDD pra gente falar contigo 🙏');return;}
       if(!document.getElementById('cidLgpd').checked){alert('Marca a caixinha da Lei de Proteção de Dados pra enviar 🙏');return;}
       var c=document.getElementById('cidNome').value.trim()||cidade;
@@ -3294,6 +3302,19 @@ window.enviarCadastro=function(assunto,texto,popup){
   .catch(function(){
     box.innerHTML='<div style="text-align:center;padding:20px 0"><div style="font-size:40px">😅</div><h3>Não foi agora</h3><p style="opacity:.92">Manda pelo WhatsApp que a gente coloca:</p><a href="https://wa.me/5548996029392?text='+encodeURIComponent('🙏 '+assunto+': '+texto)+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:14px 24px;border-radius:999px;text-decoration:none">💬 Enviar no WhatsApp</a></div>';
   });
+};
+</script>
+<script>
+window.cpfValido=function(cpf){
+  cpf=(cpf||'').replace(/\D/g,'');
+  if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf)) return false;
+  for(var t=9;t<11;t++){
+    var soma=0;
+    for(var i=0;i<t;i++) soma+=parseInt(cpf[i])*(t+1-i);
+    var d=(soma*10)%11; if(d===10)d=0;
+    if(d!==parseInt(cpf[t])) return false;
+  }
+  return true;
 };
 </script>
 </body>
