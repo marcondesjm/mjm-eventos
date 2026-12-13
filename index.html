@@ -2808,7 +2808,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
           var old=document.getElementById('visitPop'); if(old){old.remove();return;}
           var d=document.createElement('div'); d.id='visitPop';
           d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
-          d.innerHTML='<div style="max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.4);border-radius:20px;padding:22px;color:#F4F8FF;line-height:1.6"><h3 style="margin:0 0 10px">👀 Quem acessou</h3>'
+          d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.4);border-radius:20px;padding:22px;color:#F4F8FF;line-height:1.6"><h3 style="margin:0 0 10px">👀 Quem acessou</h3>'
             +'<p style="margin:0 0 8px"><strong>'+total.toLocaleString('pt-BR')+' pessoas</strong> desde 12/12/2026'+(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')+'</p>'
             +(srcTop?'<p style="margin:0 0 8px">Vieram de: '+srcTop+'</p>':'')
             +(cityTop?'<p style="margin:0 0 8px">Acessaram de: '+cityTop+' <span style="opacity:.75">(cidade identificada)</span></p>':'')
@@ -3169,7 +3169,8 @@ document.addEventListener('click',function(e){
       d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
       var msg=encodeURIComponent('Oi! Procurei "'+q+'" no MJM Eventos e não achei. Quero cadastrar esse evento 🙏');
       var inpStyle='width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(244,248,255,.3);background:#041137;color:#F4F8FF;font:inherit';
-      d.innerHTML='<div style="max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
+      d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
+        +'<button id="buscaPopX" aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(244,248,255,.5);background:none;color:#F4F8FF;font-size:18px;font-weight:900;cursor:pointer;line-height:1">✕</button>'
         +'<div style="font-size:36px;text-align:center">🔎</div><h3 style="margin:8px 0;text-align:center">Não achou “'+q.replace(/</g,'&lt;')+'”?</h3>'
         +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Cadastra o evento aqui mesmo — leva 30 segundos.</p>'
         +'<input id="cadNome" placeholder="Nome do evento" value="'+q.replace(/"/g,'&quot;')+'" style="'+inpStyle+'">'
@@ -3189,6 +3190,7 @@ document.addEventListener('click',function(e){
         d.remove();
       });
       document.getElementById('buscaPopFechar').addEventListener('click',function(){d.remove();});
+      document.getElementById('buscaPopX').addEventListener('click',function(){d.remove();});
       d.addEventListener('click',function(ev){if(ev.target===d)d.remove();});
     },900);
   });
