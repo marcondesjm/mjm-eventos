@@ -3174,7 +3174,7 @@ document.addEventListener('click',function(e){
         +'<div style="font-size:36px;text-align:center">🔎</div><h3 style="margin:8px 0;text-align:center">Não achou “'+q.replace(/</g,'&lt;')+'”?</h3>'
         +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Cadastra o evento aqui mesmo — leva 30 segundos.</p>'
         +'<input id="cadNome" placeholder="Nome do evento" value="'+q.replace(/"/g,'&quot;')+'" style="'+inpStyle+'">'
-        +'<input id="cadQuando" placeholder="Quando? Ex.: sábado 20h" style="'+inpStyle+'">'
+        +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando?</label><div style="display:flex;gap:8px"><input id="cadData" type="date" style="'+inpStyle+'flex:1.4"><input id="cadHora" type="time" style="'+inpStyle+'flex:1"></div>'
         +'<input id="cadOnde" placeholder="Onde? Local e cidade" style="'+inpStyle+'">'
         +'<input id="cadLink" placeholder="Link do evento (se tiver)" style="'+inpStyle+'">'
         +'<button id="cadEnviar" style="width:100%;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:15px;border-radius:999px;cursor:pointer;font:inherit">🙏 Enviar cadastro</button>'
@@ -3182,7 +3182,7 @@ document.addEventListener('click',function(e){
       document.body.appendChild(d);
       document.getElementById('cadEnviar').addEventListener('click',function(){
         var nome=document.getElementById('cadNome').value.trim()||q;
-        var quando=document.getElementById('cadQuando').value.trim();
+        var _d=document.getElementById('cadData').value,_h=document.getElementById('cadHora').value;var quando=_d?(_d.split('-').reverse().join('/')+(_h?' às '+_h:'')):'';
         var onde=document.getElementById('cadOnde').value.trim();
         var link=document.getElementById('cadLink').value.trim();
         var texto='🙏 Quero cadastrar meu evento no MJM Eventos:\n\n🎉 Evento: '+nome+(quando?'\n🗓️ Quando: '+quando:'')+(onde?'\n📍 Onde: '+onde:'')+(link?'\n🔗 Link: '+link:'');
@@ -3242,7 +3242,7 @@ document.addEventListener('click',function(e){
       +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Preenche aqui — leva 30 segundos.</p>'
       +'<input id="cidNome" placeholder="Sua cidade" value="'+cidade.replace(/"/g,'&quot;')+'" style="'+inp+'">'
       +'<input id="cidEvento" placeholder="Tem um evento? Nome dele (opcional)" style="'+inp+'">'
-      +'<input id="cidQuando" placeholder="Quando? Ex.: sábado 20h (opcional)" style="'+inp+'">'
+      +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando? (opcional)</label><div style="display:flex;gap:8px"><input id="cidData" type="date" style="'+inp+'flex:1.4"><input id="cidHora" type="time" style="'+inp+'flex:1"></div>'
       +'<input id="cidLink" placeholder="Link do evento (se tiver)" style="'+inp+'">'
       +'<button id="cidEnviar" style="width:100%;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:15px;border-radius:999px;cursor:pointer;font:inherit">🙏 Enviar pedido</button></div>';
     document.body.appendChild(d);
@@ -3251,7 +3251,7 @@ document.addEventListener('click',function(e){
     document.getElementById('cidEnviar').addEventListener('click',function(){
       var c=document.getElementById('cidNome').value.trim()||cidade;
       var ev=document.getElementById('cidEvento').value.trim();
-      var q=document.getElementById('cidQuando').value.trim();
+      var _d=document.getElementById('cidData').value,_h=document.getElementById('cidHora').value;var q=_d?(_d.split('-').reverse().join('/')+(_h?' às '+_h:'')):'';
       var l=document.getElementById('cidLink').value.trim();
       var texto='🙏 Quero minha cidade no MJM Eventos:\n\n📍 Cidade: '+c+(ev?'\n🎉 Evento: '+ev:'')+(q?'\n🗓️ Quando: '+q:'')+(l?'\n🔗 Link: '+l:'');
       window.open('https://wa.me/5548996029392?text='+encodeURIComponent(texto),'_blank');
