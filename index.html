@@ -3385,5 +3385,36 @@ window.cpfValido=function(cpf){
   new MutationObserver(marcar).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script>
+/* Versículo na capa, trocando */
+(function(){
+  var versos=[
+    ['“O Senhor é o meu pastor, nada me faltará.”','Salmo 23:1'],
+    ['“Alegrai-vos sempre no Senhor.”','Filipenses 4:4'],
+    ['“Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele.”','Salmo 118:24'],
+    ['“O choro pode durar uma noite, mas a alegria vem pela manhã.”','Salmo 30:5'],
+    ['“Sê forte e corajoso; o Senhor, teu Deus, é contigo.”','Josué 1:9'],
+    ['“Deleita-te no Senhor, e Ele satisfará os desejos do teu coração.”','Salmo 37:4'],
+    ['“A paz de Deus, que excede todo o entendimento, guardará os vossos corações.”','Filipenses 4:7'],
+    ['“O coração alegre aformoseia o rosto.”','Provérbios 15:13'],
+    ['“Grandes coisas fez o Senhor por nós, e por isso estamos alegres.”','Salmo 126:3'],
+    ['“Descansa no Senhor e espera nele.”','Salmo 37:7']
+  ];
+  var hero=document.querySelector('.hero-content'); if(!hero) return;
+  var el=document.createElement('p');
+  el.style.cssText='margin:16px 0 0;font-size:15px;line-height:1.55;color:#FFE9A8;text-shadow:0 1px 8px rgba(0,0,0,.65);transition:opacity .6s;max-width:560px';
+  hero.appendChild(el);
+  var i=Math.floor(Math.random()*versos.length);
+  function mostrar(){
+    el.style.opacity='0';
+    setTimeout(function(){
+      el.innerHTML='📖 <em>'+versos[i%versos.length][0]+'</em> <strong>— '+versos[i%versos.length][1]+'</strong>';
+      el.style.opacity='1'; i++;
+    },600);
+  }
+  el.innerHTML='📖 <em>'+versos[i%versos.length][0]+'</em> <strong>— '+versos[i%versos.length][1]+'</strong>'; i++;
+  setInterval(mostrar,9000);
+})();
+</script>
 </body>
 </html>
