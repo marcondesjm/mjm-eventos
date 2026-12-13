@@ -2786,7 +2786,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
       var total=vals[0], hojeV=vals[1]; if(!total) return null;
       function topFrom(keys,labels,arr,comPct){
         return keys.map(function(k,i){return {label:labels[k],v:arr[i]};})
-          .filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,4)
+          .filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,comPct?4:8)
           .map(function(x){return x.label+' '+x.v.toLocaleString('pt-BR')+(comPct&&total?' ('+Math.round(x.v/total*100)+'%)':'');}).join(' · ');
       }
       var srcTop=topFrom(chKeys,CH,vals.slice(2),true);
