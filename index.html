@@ -3188,6 +3188,7 @@ document.addEventListener('click',function(e){
         +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando?</label><div style="display:flex;gap:8px"><input id="cadData" type="date" style="'+inpStyle+'flex:1.4"><input id="cadHora" type="time" style="'+inpStyle+'flex:1"></div>'
         +'<input id="cadOnde" placeholder="Onde? Local e cidade" style="'+inpStyle+'">'
         +'<input id="cadLink" placeholder="Link do evento (se tiver)" style="'+inpStyle+'">'
+        +'<label style="display:flex;gap:10px;align-items:center;margin:0 0 14px;font-weight:700;cursor:pointer"><input id="cad18" type="checkbox" style="width:20px;height:20px;accent-color:#D2FF00"> 🔞 Evento para maiores de 18 anos</label>'
         +'<button id="cadEnviar" style="width:100%;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:15px;border-radius:999px;cursor:pointer;font:inherit">🙏 Enviar cadastro</button>'
         +'<div style="text-align:center"><button id="buscaPopFechar" style="margin-top:14px;background:none;border:1px solid rgba(244,248,255,.5);color:#F4F8FF;padding:10px 20px;border-radius:999px;font-weight:700;cursor:pointer">Continuar procurando</button></div></div>';
       document.body.appendChild(d);
@@ -3196,9 +3197,8 @@ document.addEventListener('click',function(e){
         var _d=document.getElementById('cadData').value,_h=document.getElementById('cadHora').value;var quando=_d?(_d.split('-').reverse().join('/')+(_h?' às '+_h:'')):'';
         var onde=document.getElementById('cadOnde').value.trim();
         var link=document.getElementById('cadLink').value.trim();
-        var texto='🙏 Quero cadastrar meu evento no MJM Eventos:\n\n🎉 Evento: '+nome+(quando?'\n🗓️ Quando: '+quando:'')+(onde?'\n📍 Onde: '+onde:'')+(link?'\n🔗 Link: '+link:'');
-        window.open('https://wa.me/5548996029392?text='+encodeURIComponent(texto),'_blank');
-        d.remove();
+        var texto=(document.getElementById('cad18').checked?'🔞 +18 | ':'')+'Evento: '+nome+(quando?' | Quando: '+quando:'')+(onde?' | Onde: '+onde:'')+(link?' | Link: '+link:'');
+        enviarCadastro('Novo evento MJM Eventos',texto,d);
       });
       document.getElementById('buscaPopFechar').addEventListener('click',function(){d.remove();});
       document.getElementById('buscaPopX').addEventListener('click',function(){d.remove();});
@@ -3255,6 +3255,7 @@ document.addEventListener('click',function(e){
       +'<input id="cidEvento" placeholder="Tem um evento? Nome dele (opcional)" style="'+inp+'">'
       +'<label style="display:block;font-size:13px;opacity:.85;margin:0 0 4px">Quando? (opcional)</label><div style="display:flex;gap:8px"><input id="cidData" type="date" style="'+inp+'flex:1.4"><input id="cidHora" type="time" style="'+inp+'flex:1"></div>'
       +'<input id="cidLink" placeholder="Link do evento (se tiver)" style="'+inp+'">'
+      +'<label style="display:flex;gap:10px;align-items:center;margin:0 0 14px;font-weight:700;cursor:pointer"><input id="cid18" type="checkbox" style="width:20px;height:20px;accent-color:#D2FF00"> 🔞 Evento para maiores de 18 anos</label>'
       +'<button id="cidEnviar" style="width:100%;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:15px;border-radius:999px;cursor:pointer;font:inherit">🙏 Enviar pedido</button></div>';
     document.body.appendChild(d);
     d.addEventListener('click',function(ev){if(ev.target===d)d.remove();});
@@ -3264,12 +3265,26 @@ document.addEventListener('click',function(e){
       var ev=document.getElementById('cidEvento').value.trim();
       var _d=document.getElementById('cidData').value,_h=document.getElementById('cidHora').value;var q=_d?(_d.split('-').reverse().join('/')+(_h?' às '+_h:'')):'';
       var l=document.getElementById('cidLink').value.trim();
-      var texto='🙏 Quero minha cidade no MJM Eventos:\n\n📍 Cidade: '+c+(ev?'\n🎉 Evento: '+ev:'')+(q?'\n🗓️ Quando: '+q:'')+(l?'\n🔗 Link: '+l:'');
-      window.open('https://wa.me/5548996029392?text='+encodeURIComponent(texto),'_blank');
-      d.remove();
+      var texto=(document.getElementById('cid18').checked?'🔞 +18 | ':'')+'Cidade: '+c+(ev?' | Evento: '+ev:'')+(q?' | Quando: '+q:'')+(l?' | Link: '+l:'');
+      enviarCadastro('Nova cidade/evento MJM Eventos',texto,d);
     });
   });
 })();
+</script>
+<script>
+/* Cadastro automático: formulário vai direto pra MJM, sem WhatsApp */
+window.enviarCadastro=function(assunto,texto,popup){
+  var box=popup.firstElementChild;
+  box.innerHTML='<div style="text-align:center;padding:20px 0"><div style="font-size:40px">⏳</div><h3>Enviando…</h3></div>';
+  fetch('https://formsubmit.co/ajax/marcondesgestaotrafego@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:assunto,cadastro:texto,origem:'mjm-eventos.vercel.app'})})
+  .then(function(r){return r.json();})
+  .then(function(){
+    box.innerHTML='<div style="text-align:center;padding:20px 0"><div style="font-size:44px">🎉</div><h3>Recebido!</h3><p style="opacity:.92;line-height:1.55">A gente confere e coloca na agenda.<br>Obrigado por divulgar com a gente 🙏</p><button onclick="this.closest(\'div[style*=fixed]\').remove()" style="margin-top:10px;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:14px 28px;border-radius:999px;cursor:pointer;font:inherit">Fechar</button></div>';
+  })
+  .catch(function(){
+    box.innerHTML='<div style="text-align:center;padding:20px 0"><div style="font-size:40px">😅</div><h3>Não foi agora</h3><p style="opacity:.92">Manda pelo WhatsApp que a gente coloca:</p><a href="https://wa.me/5548996029392?text='+encodeURIComponent('🙏 '+assunto+': '+texto)+'" target="_blank" rel="noopener" style="display:inline-block;background:#D2FF00;color:#041137;font-weight:900;padding:14px 24px;border-radius:999px;text-decoration:none">💬 Enviar no WhatsApp</a></div>';
+  });
+};
 </script>
 </body>
 </html>
