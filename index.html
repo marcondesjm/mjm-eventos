@@ -3222,5 +3222,41 @@ document.addEventListener('click',function(e){
   new MutationObserver(varrer).observe(document.body,{childList:true,subtree:false});
 })();
 </script>
+<script>
+/* Card da cidade: mesma lógica do procurar — formulário, depois WhatsApp */
+(function(){
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href*="wa.me/5548996029392"]');
+    if(!a) return;
+    var txt=(a.textContent||'');
+    if(txt.indexOf('Minha cidade')===-1) return;
+    e.preventDefault();
+    var m=decodeURIComponent(a.href).match(/Sou de ([^e]+?) e quero/);
+    var cidade=m?m[1].trim():'';
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
+    var inp='width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(244,248,255,.3);background:#041137;color:#F4F8FF;font:inherit';
+    d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
+      +'<div style="font-size:36px;text-align:center">📍</div><h3 style="margin:8px 0;text-align:center">Sua cidade na agenda</h3>'
+      +'<p style="margin:0 0 16px;opacity:.92;text-align:center">Preenche aqui — leva 30 segundos.</p>'
+      +'<input id="cidNome" placeholder="Sua cidade" value="'+cidade.replace(/"/g,'&quot;')+'" style="'+inp+'">'
+      +'<input id="cidEvento" placeholder="Tem um evento? Nome dele (opcional)" style="'+inp+'">'
+      +'<input id="cidQuando" placeholder="Quando? Ex.: sábado 20h (opcional)" style="'+inp+'">'
+      +'<input id="cidLink" placeholder="Link do evento (se tiver)" style="'+inp+'">'
+      +'<button id="cidEnviar" style="width:100%;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:15px;border-radius:999px;cursor:pointer;font:inherit">🙏 Enviar pedido</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click',function(ev){if(ev.target===d)d.remove();});
+    document.getElementById('cidEnviar').addEventListener('click',function(){
+      var c=document.getElementById('cidNome').value.trim()||cidade;
+      var ev=document.getElementById('cidEvento').value.trim();
+      var q=document.getElementById('cidQuando').value.trim();
+      var l=document.getElementById('cidLink').value.trim();
+      var texto='🙏 Quero minha cidade no MJM Eventos:\n\n📍 Cidade: '+c+(ev?'\n🎉 Evento: '+ev:'')+(q?'\n🗓️ Quando: '+q:'')+(l?'\n🔗 Link: '+l:'');
+      window.open('https://wa.me/5548996029392?text='+encodeURIComponent(texto),'_blank');
+      d.remove();
+    });
+  });
+})();
+</script>
 </body>
 </html>
