@@ -3409,8 +3409,10 @@ window.cpfValido=function(cpf){
 /* Faixa rotativa (Praias/Anuncie) depois dos eventos, antes do rodapé */
 (function(){
   var footer=document.querySelector('footer'); if(!footer) return;
-  document.querySelectorAll('.praias-strip').forEach(function(el){
-    footer.parentNode.insertBefore(el,footer);
+  var rotators=document.querySelectorAll('.strip-rotator');
+  rotators.forEach(function(el,i){
+    if(i===0){ footer.parentNode.insertBefore(el,footer); }
+    else { el.remove(); }
   });
 })();
 </script>
