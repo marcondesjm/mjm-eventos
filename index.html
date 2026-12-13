@@ -2846,14 +2846,25 @@ a.btn.btn-link{
   var seen={}, uniq=past.filter(function(x){ if(seen[x.t]) return false; seen[x.t]=1; return true; }).slice(0,8);
   var sec=document.createElement('section');
   sec.className='section'; sec.id='vocePerdeu';
-  sec.innerHTML='<h2>😱 Olha o que você perdeu</h2>'
-    +'<p class="lead">Esses rolês já passaram neste fim de semana. Não perde o próximo: <strong>acessa o site toda semana</strong> e monta teu roteiro antes.</p>'
-    +'<div style="display:grid;gap:8px;margin:14px 0">'
-    +uniq.map(function(x){ return '<div style="display:flex;gap:10px;align-items:center;background:rgba(244,248,255,.06);border:1px solid rgba(244,248,255,.14);border-radius:14px;padding:10px 14px;opacity:.85"><span>✅</span><span style="flex:1"><strong>'+x.t+'</strong></span><span style="color:#D2FF00;font-weight:800;font-size:12px;white-space:nowrap">'+x.d+'</span></div>'; }).join('')
-    +'</div>'
-    +'<a href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:#25D366;color:#041137;font-weight:900;text-decoration:none">💬 Avisar a galera no WhatsApp</a>';
-  var anchor=document.getElementById('installMini');
-  if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec,anchor);
+  sec.style.cssText='margin-top:18px;margin-bottom:6px';
+  sec.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(210,255,0,.07);border:1px solid rgba(210,255,0,.35);border-radius:16px;padding:12px 16px">'
+    +'<strong style="white-space:nowrap">😱 Você perdeu:</strong>'
+    +'<span id="perdeuTicker" style="flex:1;min-width:200px;transition:opacity .35s"></span>'
+    +'<span style="color:#c7d2e0;font-size:13px">Não perde o próximo: <strong style="color:#F4F8FF">acessa o site toda semana</strong></span>'
+    +'<a href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:#25D366;color:#041137;font-weight:900;text-decoration:none;white-space:nowrap">💬 Avisar a galera</a>'
+    +'</div>';
+  var dest=document.getElementById('destaques');
+  if(dest && dest.parentNode) dest.parentNode.insertBefore(sec,dest.nextSibling);
+  var tick=document.getElementById('perdeuTicker'), ti=0;
+  function showPerdeu(){
+    tick.style.opacity='0';
+    setTimeout(function(){
+      var x=uniq[ti%uniq.length]; ti++;
+      tick.innerHTML='<strong>'+x.t+'</strong> <span style="color:#D2FF00;font-weight:800;font-size:12px">· '+x.d+'</span>';
+      tick.style.opacity='1';
+    },ti===0?0:350);
+  }
+  showPerdeu(); setInterval(showPerdeu,3200);
 })();
 </script>
 </body>
