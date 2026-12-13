@@ -3196,5 +3196,31 @@ document.addEventListener('click',function(e){
   });
 })();
 </script>
+<script>
+/* Regra: todo popup tem botão ✕ de fechar */
+(function(){
+  function porX(el){
+    if(!el||el.nodeType!==1) return;
+    var st=el.style&&el.style.cssText||'';
+    var fixo=st.indexOf('position:fixed')!==-1&&st.indexOf('inset:0')!==-1;
+    var modal=/modal|planview/.test(el.className||'');
+    if(!fixo&&!modal) return;
+    var box=el.firstElementChild;
+    if(!box||box.querySelector('[data-mjm-x]')) return;
+    if(getComputedStyle(box).position==='static') box.style.position='relative';
+    var b=document.createElement('button');
+    b.setAttribute('data-mjm-x','1'); b.setAttribute('aria-label','Fechar'); b.textContent='✕';
+    b.style.cssText='position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(244,248,255,.5);background:rgba(4,17,55,.65);color:#F4F8FF;font-size:18px;font-weight:900;cursor:pointer;line-height:1;z-index:5';
+    b.addEventListener('click',function(){
+      if(el.id==='buscaPop'||st.indexOf('z-index:999')!==-1){ el.remove(); }
+      else { el.style.display='none'; el.classList.remove('open','show','active'); }
+    });
+    box.appendChild(b);
+  }
+  function varrer(){ document.querySelectorAll('body > div, .loc-modal, .plan-modal, .pop-modal, .planview').forEach(porX); }
+  varrer();
+  new MutationObserver(varrer).observe(document.body,{childList:true,subtree:false});
+})();
+</script>
 </body>
 </html>
