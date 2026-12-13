@@ -2963,7 +2963,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
       tick.style.opacity='1';
     },ti===0?0:350);
   }
-  showPerdeu(); setInterval(showPerdeu,2800);
+  showPerdeu(); /* giro completo no script final */
 })();
 </script>
 <script>
@@ -3414,6 +3414,33 @@ window.cpfValido=function(cpf){
     if(i===0){ footer.parentNode.insertBefore(el,footer); }
     else { el.remove(); }
   });
+})();
+</script>
+<script>
+/* Você perdeu: TODOS os rolês que já passaram, girando */
+(function(){
+  var todos=[{"d": "sex", "t": "Acústico Barbara Mattos — Meu Jardim"}, {"d": "sex", "t": "Douglas de Lima — Especial Fim de Ano"}, {"d": "sex", "t": "Anos 2000 — Central da Dança"}, {"d": "sex sab dom", "t": "Feira Fatto Femme — Passeio Primavera"}, {"d": "sab", "t": "Desfile de Natal — Beira-Mar Norte"}, {"d": "sab", "t": "Corrida Magia do Natal — Beira-Mar de São José"}, {"d": "sab", "t": "Continente Shopping — Varanda, adoção e corais"}, {"d": "sab dom", "t": "Oficina de Biscoitos de Natal — Shopping Itaguaçu"}, {"d": "sab", "t": "Arrastão Cultural do Baiacu — Santo Antônio de Lisboa"}, {"d": "sab", "t": "Mostra Arte nas Escolas — Teatro Ademir Rosa"}, {"d": "sab", "t": "Déte Pexera e Irineu Nicoletti — Ajuntamento"}, {"d": "sab", "t": "Natal nos Bairros — Lagoa da Conceição"}, {"d": "sab", "t": "Orquestra Experimental de Música Brasileira — Jardim Botânico"}, {"d": "sab", "t": "Passeio Sapiens — Feira de Natal, Banda do Papai Noel e Boi de Mamão"}, {"d": "dom", "t": "Corais Natalinos — Continente Shopping (domingo)"}, {"d": "dom", "t": "Orquestra Filarmônica Catarinense — Pedra Branca"}, {"d": "dom", "t": "Bolhas Gigantes e oficinas — Passeio Primavera"}, {"d": "dom", "t": "Espetáculo Viva — Garagem da Dança"}, {"d": "dom", "t": "Samba & MPB — Boteco Zé Mané"}, {"d": "dom", "t": "Nathi Gaiteira — Amor, Humor e Modão"}, {"d": "dom", "t": "Natal nos Bairros — Armação"}, {"d": "' + ev.d + '", "t": "' + esc(ev.t) + '"}, {"d": "sab", "t": "Corrida Magia do Natal — Beira-Mar de São José"}, {"d": "sab", "t": "Desfile de Natal — Beira-Mar Norte"}];
+  var ordem={sex:5,sab:6,dom:7};
+  var hoje=new Date().getDay(); var posHoje=hoje===0?7:hoje;
+  var agora=new Date(); var minAgora=agora.getHours()*60+agora.getMinutes();
+  var nomes={sex:'Sexta',sab:'Sábado',dom:'Domingo'};
+  var past=todos.filter(function(x){
+    var dias=x.d.split(' ');
+    return dias.every(function(d){return ordem[d]<posHoje;});
+  }).map(function(x){return {t:x.t,d:x.d.split(' ').map(function(d){return nomes[d];}).join(' + ')};});
+  var seen={},uniq=past.filter(function(x){if(seen[x.t])return false;seen[x.t]=1;return true;});
+  if(!uniq.length) return;
+  var tick=document.getElementById('perdeuTicker'); if(!tick) return;
+  var ti=0;
+  function show(){
+    tick.style.opacity='0';
+    setTimeout(function(){
+      var x=uniq[ti%uniq.length]; ti++;
+      tick.innerHTML='<strong style="color:#FFFFFF">'+x.t+'</strong> <span style="color:#D2FF00;font-weight:800;font-size:12px">· '+x.d+'</span>';
+      tick.style.opacity='1';
+    },350);
+  }
+  show(); setInterval(show,2800);
 })();
 </script>
 </body>
