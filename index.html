@@ -2818,7 +2818,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
         if(bd) bd.addEventListener('click',function(){
           var old=document.getElementById('visitPop'); if(old){old.remove();return;}
           var d=document.createElement('div'); d.id='visitPop';
-          d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
+          d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:start center;padding:18px 14px;overflow-y:auto';
           d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.4);border-radius:20px;padding:22px;color:#F4F8FF;line-height:1.6"><h3 style="margin:0 0 10px">👀 Quem acessou</h3>'
             +'<p style="margin:0 0 8px"><strong>'+total.toLocaleString('pt-BR')+' pessoas</strong> desde 12/12/2026'+(hojeV?' · <strong>'+hojeV.toLocaleString('pt-BR')+' hoje</strong>':'')+'</p>'
             +(srcTop?'<p style="margin:0 0 8px">Vieram de: '+srcTop+'</p>':'')
@@ -3150,7 +3150,7 @@ document.addEventListener('click',function(e){
   btn.addEventListener('click',function(){
     var old=document.getElementById('avisosPop'); if(old){old.remove();return;}
     var d=document.createElement('div'); d.id='avisosPop';
-    d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
+    d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:start center;padding:18px 14px;overflow-y:auto';
     d.innerHTML='<div style="max-width:440px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.4);border-radius:20px;padding:22px;color:#F4F8FF;line-height:1.6"><h3 style="margin:0 0 10px">ℹ️ Avisos importantes</h3>'
       +textos.map(function(t){return '<p style="margin:0 0 10px">'+t+'</p>';}).join('')
       +'<button id="avisosFechar" style="margin-top:6px;background:#D2FF00;color:#041137;border:none;font-weight:900;padding:12px 22px;border-radius:999px;cursor:pointer">Fechar</button></div>';
@@ -3177,7 +3177,7 @@ document.addEventListener('click',function(e){
       if(visiveis>0) return;
       jaMostrou[q.toLowerCase()]=1;
       var d=document.createElement('div');
-      d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
+      d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:start center;padding:18px 14px;overflow-y:auto';
       var msg=encodeURIComponent('Oi! Procurei "'+q+'" no MJM Eventos e não achei. Quero cadastrar esse evento 🙏');
       var inpStyle='width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(244,248,255,.3);background:#041137;color:#F4F8FF;font:inherit';
       d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
@@ -3256,7 +3256,7 @@ document.addEventListener('click',function(e){
     var m=decodeURIComponent(a.href).match(/Sou de ([^e]+?) e quero/);
     var cidade=m?m[1].trim():'';
     var d=document.createElement('div');
-    d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:center;padding:24px';
+    d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,17,55,.9);display:grid;place-items:start center;padding:18px 14px;overflow-y:auto';
     var inp='width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(244,248,255,.3);background:#041137;color:#F4F8FF;font:inherit';
     d.innerHTML='<div style="position:relative;max-width:420px;width:100%;background:#0B1B2E;border:1px solid rgba(210,255,0,.45);border-radius:20px;padding:24px;color:#F4F8FF;line-height:1.55;max-height:92vh;overflow:auto">'
       +'<button id="cidX" aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(244,248,255,.5);background:none;color:#F4F8FF;font-size:18px;font-weight:900;cursor:pointer;line-height:1">✕</button>'
