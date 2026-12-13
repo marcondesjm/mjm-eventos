@@ -2942,7 +2942,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
     }
   });
   if(!past.length) return;
-  var seen={}, uniq=past.filter(function(x){ if(seen[x.t]) return false; seen[x.t]=1; return true; }).slice(0,8);
+  var seen={}, uniq=past.filter(function(x){ if(seen[x.t]) return false; seen[x.t]=1; return true; });
   var sec=document.createElement('section');
   sec.className='section'; sec.id='vocePerdeu';
   sec.style.cssText='margin-top:18px;margin-bottom:6px';
@@ -2963,7 +2963,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
       tick.style.opacity='1';
     },ti===0?0:350);
   }
-  showPerdeu(); setInterval(showPerdeu,3200);
+  showPerdeu(); setInterval(showPerdeu,2800);
 })();
 </script>
 <script>
