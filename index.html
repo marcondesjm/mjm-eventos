@@ -1181,7 +1181,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
         var free=c.getAttribute('data-free')==='1';
         var fimg=FILLER_IMAGES[c.getAttribute('data-title')||''];
         art.innerHTML=(fimg?'<img src="'+fimg+'" alt="'+(h?h.textContent:'')+'" style="width:100%;height:180px;object-fit:cover;display:block">':'<div style="height:180px;background:'+grads[fi%2]+';display:flex;align-items:center;justify-content:center;font-size:54px">'+(free?'🆓':'🎉')+'</div>')
-          +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">'+(free?'Grátis':'Ainda dá tempo')+'</span>'+(c.getAttribute('data-region')==='ilha'?'<span class="tag tag-amber">📍 Florianópolis · cidade mais próxima</span>':'')+'</div>'
+          +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">'+(free?'Grátis':'Ainda dá tempo')+'</span>'+(c.getAttribute('data-region')==='ilha'?'<button type="button" class="tag tag-amber goto-city" data-goto-city="florianopolis" style="cursor:pointer;border:none;font:inherit" title="Ver a agenda de Florianópolis">📍 Florianópolis · cidade mais próxima →</button>':'')+'</div>'
           +'<h3>'+(h?h.textContent:'')+'</h3><p>'+(desc?desc.textContent:'')+'</p>'
           +(meta?'<p style="margin-top:10px"><strong>'+meta.textContent.replace(/\s+/g,' ')+'</strong></p>':'')
           +'<div class="card-foot" style="margin-top:12px"><button class="btn btn-add" type="button">+ Meu roteiro</button></div>'
@@ -3017,6 +3017,13 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
     }
   });
 })();
+</script>
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-goto-city]'):null; if(!b) return;
+  var card=document.querySelector('.mini[data-city="'+b.getAttribute('data-goto-city')+'"]');
+  if(card) card.click();
+});
 </script>
 </body>
 </html>
