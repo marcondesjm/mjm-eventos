@@ -1149,6 +1149,19 @@ a.btn.btn-link{
         })(c,art.querySelector('.btn-add'));
         picksBox.appendChild(art); visiblePicks.push(art);
       }
+      /* Quadro sempre com 3: se faltar rolê válido com foto, entra banner da MJM */
+      while(visiblePicks.length<3){
+        var bart=document.createElement('article'); bart.className='pick';
+        bart.innerHTML='<div style="height:180px;background:linear-gradient(135deg,#041137,#0B2A6B);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center">'
+          +'<div style="font-size:34px">😱</div>'
+          +'<div style="color:#F4F8FF;font-weight:900;font-size:20px;line-height:1.25">O que você perdeu<br>passou por aqui</div>'
+          +'<div style="color:#D2FF00;font-weight:800;font-size:13px">MJM Eventos · toda semana</div></div>'
+          +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">Não perde o próximo</span></div>'
+          +'<h3>Acessa o site toda semana</h3><p>Os melhores rolês do fim de semana, com roteiro e lembrete na agenda do celular.</p>'
+          +'<div class="card-foot" style="margin-top:12px"><a class="btn btn-link" href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener">💬 Avisar a galera</a></div>'
+          +'</div>';
+        picksBox.appendChild(bart); visiblePicks.push(bart);
+      }
     }
   }
 
