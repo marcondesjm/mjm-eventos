@@ -3326,5 +3326,28 @@ window.cpfValido=function(cpf){
   return true;
 };
 </script>
+<script>
+/* Evento que já passou: selo visível no card */
+(function(){
+  function marcar(){
+    document.querySelectorAll('.card[data-days]').forEach(function(c){
+      if(c.querySelector('[data-ja-passou]')) return;
+      if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)){
+        var img=c.querySelector('img');
+        var wrap=img?img.parentElement:c;
+        if(getComputedStyle(wrap).position==='static') wrap.style.position='relative';
+        var b=document.createElement('span');
+        b.setAttribute('data-ja-passou','1');
+        b.textContent='⏰ Já passou';
+        b.style.cssText='position:absolute;top:12px;left:12px;z-index:3;background:#C8102E;color:#fff;font-weight:900;font-size:13px;padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.45)';
+        wrap.appendChild(b);
+        if(img) img.style.filter='grayscale(.55) brightness(.75)';
+      }
+    });
+  }
+  marcar(); setInterval(marcar,60000);
+  new MutationObserver(marcar).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
