@@ -1305,6 +1305,10 @@ a.btn.btn-link{
   }
 
   function renderPlan(firedTitle){
+    /* Roteiro segue o dia e a data: evento que já acabou sai sozinho, resto em ordem de data */
+    var nowMs = Date.now();
+    plan = plan.filter(function(item){ return item.endDate && item.endDate.getTime() > nowMs; });
+    plan.sort(function(a,b){ return a.eventDate - b.eventDate; });
     planCount.textContent = plan.length;
     var pct = document.getElementById('planCountTop'); if(pct) pct.textContent = plan.length;
     planEmpty.style.display = plan.length ? 'none' : 'block';
