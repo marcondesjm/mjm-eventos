@@ -1045,7 +1045,7 @@ a.btn.btn-link{
     var days=(c.getAttribute('data-days')||'').split(' ');
     if(!days.some(function(d){return remainingDays.indexOf(d)!==-1;})) return false;
     /* Evento só de hoje que já acabou também some (fim do horário, ou início + 2h) */
-    if(todayKey && days.length===1 && days[0]===todayKey){
+    if(todayKey && days.indexOf(todayKey)!==-1 && !days.some(function(d){return WEEK_ORDER.indexOf(d)>WEEK_ORDER.indexOf(todayKey);})){
       var txt=c.textContent||'';
       var m=txt.match(/(\d{1,2})h(\d{2})?\s*(?:às|-|–|a)\s*(\d{1,2})h(\d{2})?/);
       var now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), endMin=null;
@@ -1094,13 +1094,22 @@ a.btn.btn-link{
     if(WEEK_ORDER.indexOf(f)!==-1 && remainingDays.indexOf(f)===-1) ch.style.display='none';
     if(todayKey) ch.setAttribute('aria-pressed', f===todayKey?'true':'false');
   });
+  if(todayKey){
+    var todaySec=document.querySelector('[data-day-section="'+todayKey+'"] .grid');
+    if(todaySec) sections.forEach(function(sec){
+      var d=sec.getAttribute('data-day-section');
+      if(WEEK_ORDER.indexOf(d)<WEEK_ORDER.indexOf(todayKey)){
+        sec.querySelectorAll('.card').forEach(function(c){ if(cardRemaining(c)) todaySec.appendChild(c); });
+      }
+    });
+  }
   if(todayKey) applyFilter(todayKey);
   /* Destaques que já passaram somem também */
   document.querySelectorAll('#destaques .pick').forEach(function(pk){
     var t=(pk.textContent||'').toUpperCase(), days=[];
     if(/SEX/.test(t)) days.push('sex'); if(/SÁB|SAB/.test(t)) days.push('sab'); if(/DOM/.test(t)) days.push('dom');
     if(days.length && !days.some(function(d){return remainingDays.indexOf(d)!==-1;})) pk.style.display='none';
-    else if(todayKey && days.length===1 && days[0]===todayKey){
+    else if(todayKey && days.indexOf(todayKey)!==-1 && !days.some(function(d){return WEEK_ORDER.indexOf(d)>WEEK_ORDER.indexOf(todayKey);})){
       var m=t.match(/(\d{1,2})H(\d{2})?\s*(?:ÀS|-|–|A)\s*(\d{1,2})H(\d{2})?/);
       var now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), endMin=null;
       if(m){ endMin=parseInt(m[3],10)*60+parseInt(m[4]||'0',10); if(endMin<parseInt(m[1],10)*60) endMin+=1440; }
@@ -2083,7 +2092,7 @@ a.btn.btn-link{
     function evRemaining(ev){
       var days = ev.d.split(' ');
       if(!days.some(function(d){ return remDays.indexOf(d) !== -1; })) return false;
-      if(todayK && days.length === 1 && days[0] === todayK){
+      if(todayK && days.indexOf(todayK) !== -1 && !days.some(function(d){ return ['sex','sab','dom'].indexOf(d) > ['sex','sab','dom'].indexOf(todayK); })){
         var txt = (ev.time || '') + ' ' + (ev.desc || '');
         var m = txt.match(/(\d{1,2})h(\d{2})?\s*(?:às|-|–|a)\s*(\d{1,2})h(\d{2})?/i);
         var now = new Date(), nowMin = now.getHours()*60 + now.getMinutes(), endMin = null;
@@ -2708,7 +2717,7 @@ a.btn.btn-link{
     var a=document.createElement('a');
     a.className='btn btn-share-wa'; a.target='_blank'; a.rel='noopener';
     a.textContent='💬 Mandar pra galera';
-    a.style.cssText='background:#25D366;color:#041137;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;margin-top:8px';
+    a.style.cssText='background:#25D366 !important;color:#041137;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;margin-top:8px';
     a.href=wa('🎉 Bora nesse rolê? '+titleOf(el)+'\nVê os detalhes e monta teu roteiro do fim de semana aqui: '+PANEL);
     foot.appendChild(a);
   }
