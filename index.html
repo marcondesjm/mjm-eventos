@@ -1150,14 +1150,15 @@ a.btn.btn-link{
       }
       /* Quadro sempre com 3: se faltar rolê válido com foto, entra banner da MJM */
       while(visiblePicks.length<3){
-        var bart=document.createElement('article'); bart.className='pick';
+        var bart=document.createElement('article'); bart.className='pick pick-banner';
         bart.innerHTML='<div style="height:180px;background:linear-gradient(135deg,#041137,#0B2A6B);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center">'
           +'<div style="font-size:34px">😱</div>'
           +'<div style="color:#F4F8FF;font-weight:900;font-size:20px;line-height:1.25">O que você perdeu<br>passou por aqui</div>'
+          +'<div class="perdeu-rotator" style="color:#F4F8FF;font-size:14px;font-weight:700;min-height:40px;transition:opacity .35s"></div>'
           +'<div style="color:#D2FF00;font-weight:800;font-size:13px">MJM Eventos · toda semana</div></div>'
           +'<div class="pick-body"><div class="tagrow"><span class="tag tag-teal">Não perde o próximo</span></div>'
           +'<h3>Acessa o site toda semana</h3><p>Os melhores rolês do fim de semana, com roteiro e lembrete na agenda do celular.</p>'
-          +'<div class="card-foot" style="margin-top:12px"><a class="btn btn-link" href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener">💬 Avisar a galera</a></div>'
+          +'<div class="card-foot" style="margin-top:12px"><a class="btn btn-link" href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener">💬 Mandar pra galera</a></div>'
           +'</div>';
         picksBox.appendChild(bart); visiblePicks.push(bart);
       }
@@ -2767,7 +2768,7 @@ a.btn.btn-link{
   function wa(text){ return 'https://wa.me/?text='+encodeURIComponent(text); }
   function titleOf(el){ var h=el.querySelector('h3,h4'); return h?h.textContent.trim():''; }
   function addShare(el){
-    if(!el || el.querySelector('.btn-share-wa')) return;
+    if(!el || el.classList.contains('pick-banner') || el.querySelector('.btn-share-wa')) return;
     var foot=el.querySelector('.card-foot')||el.querySelector('.pick-body')||el;
     var a=document.createElement('a');
     a.className='btn btn-share-wa'; a.target='_blank'; a.rel='noopener';
@@ -2866,7 +2867,7 @@ a.btn.btn-link{
     +'<strong style="white-space:nowrap">😱 Você perdeu:</strong>'
     +'<span id="perdeuTicker" style="flex:1;min-width:200px;transition:opacity .35s"></span>'
     +'<span style="color:#E6EEF9;font-size:14px">Não perde o próximo: <strong style="color:#D2FF00">acessa o site toda semana</strong></span>'
-    +'<a href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:#25D366;color:#041137;font-weight:900;text-decoration:none;white-space:nowrap">💬 Avisar a galera</a>'
+    +'<a href="https://wa.me/?text='+encodeURIComponent('😱 Olha os rolês que passaram neste fim de semana! Não perde o próximo 👉 Acessa o site e monta teu roteiro: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:#25D366;color:#041137;font-weight:900;text-decoration:none;white-space:nowrap">💬 Mandar pra galera</a>'
     +'</div>';
   var dest=document.getElementById('destaques');
   if(dest && dest.parentNode) dest.parentNode.insertBefore(sec,dest.nextSibling);
@@ -2880,6 +2881,21 @@ a.btn.btn-link{
     },ti===0?0:350);
   }
   showPerdeu(); setInterval(showPerdeu,3200);
+})();
+</script>
+<script>
+(function(){
+  var els=document.querySelectorAll('.perdeu-rotator'); if(!els.length) return;
+  var past=[]; var dayName={sex:'Sexta',sab:'Sábado',dom:'Domingo'};
+  document.querySelectorAll('.card[data-days]').forEach(function(c){
+    if(window.__mjmCardRemaining && !window.__mjmCardRemaining(c)){
+      var h=c.querySelector('h4'); if(h) past.push(h.textContent.trim()+' · '+c.getAttribute('data-days').split(' ').map(function(x){return dayName[x]||x;}).join(' + '));
+    }
+  });
+  if(!past.length) past=['Os melhores rolês do fim de semana'];
+  var i=0;
+  function show(){ els.forEach(function(e){ e.style.opacity='0'; setTimeout(function(){ e.textContent='😱 Já passou: '+past[i%past.length]; e.style.opacity='1'; },300); }); i++; }
+  show(); setInterval(show,3000);
 })();
 </script>
 </body>
