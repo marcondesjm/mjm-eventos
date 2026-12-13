@@ -486,6 +486,11 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
 .filters::after{content:'›';position:absolute;right:2px;top:50%;transform:translateY(-50%);width:34px;height:44px;display:grid;place-items:center;font-size:30px;font-weight:900;color:#D2FF00;background:linear-gradient(90deg,transparent,var(--bg) 55%);pointer-events:none;animation:filterHint 1.2s ease-in-out infinite alternate}
 @keyframes filterHint{from{padding-left:0}to{padding-left:8px}}
 </style>
+<style>
+.scroll-hint{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 4px;color:#D2FF00;font-weight:800;font-size:13px;cursor:pointer;background:none;border:none;font-family:inherit}
+.scroll-hint span{font-size:26px;line-height:1;animation:scrollHint 1s ease-in-out infinite alternate}
+@keyframes scrollHint{from{transform:translateY(0)}to{transform:translateY(7px)}}
+</style>
 </head>
 <body>
 
@@ -2979,6 +2984,15 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   document.body.appendChild(b);
   function on(){ b.classList.toggle('on', window.scrollY>700); }
   window.addEventListener('scroll',on,{passive:true}); on();
+})();
+</script>
+<script>
+(function(){
+  var hero=document.querySelector('.hero'); if(!hero) return;
+  var b=document.createElement('button'); b.className='scroll-hint'; b.type='button';
+  b.innerHTML='Tem muito mais aqui embaixo<span>⌄</span>';
+  b.addEventListener('click',function(){ var d=document.getElementById('destaques'); if(d) d.scrollIntoView({behavior:'smooth'}); });
+  hero.parentNode.insertBefore(b,hero.nextSibling);
 })();
 </script>
 </body>
