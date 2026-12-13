@@ -2749,7 +2749,7 @@ a.btn.btn-link{
     a.className='btn btn-share-wa'; a.target='_blank'; a.rel='noopener';
     a.textContent='💬 Mandar pra galera';
     a.style.cssText='background:#25D366 !important;color:#041137;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;margin-top:8px';
-    a.href=wa('🎉 Bora nesse rolê? '+titleOf(el)+'\nVê os detalhes e monta teu roteiro do fim de semana aqui: '+PANEL);
+    a.href=wa('🎉 Bora nesse rolê? '+titleOf(el)+'\n👉 Acessa o site e monta teu roteiro do fim de semana: '+PANEL);
     foot.appendChild(a);
   }
   function scan(){ document.querySelectorAll('.card,.pick').forEach(addShare); countdown(); }
@@ -2778,7 +2778,7 @@ a.btn.btn-link{
   if(btn) btn.addEventListener('click',function(){
     var items=Array.prototype.map.call(document.querySelectorAll('#planList li'),function(li){
       return '• '+li.textContent.replace('✓','').split('🔔')[0].trim(); });
-    var text='✦ Meu roteiro do fim de semana:\n'+(items.length?items.join('\n'):'(montando ainda)')+'\n\nMonta o teu também: '+PANEL;
+    var text='✦ Meu roteiro do fim de semana:\n'+(items.length?items.join('\n'):'(montando ainda)')+'\n\n👉 Acessa o site e monta o teu também: '+PANEL;
     window.open(wa(text),'_blank','noopener');
   });
 })();
