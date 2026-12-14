@@ -3748,5 +3748,19 @@ window.cpfValido=function(cpf){
   trocaCapa(); setInterval(trocaCapa,3000);
 })();
 </script>
+<script>
+(function(){
+  /* Segunda a quinta: avisa que atualiza todo dia */
+  var dow=new Date().getDay();
+  if(dow>=5||dow===0) return;
+  if(document.getElementById('avisoNovosEventos')) return;
+  var d=document.createElement('div');
+  d.id='avisoAtualizadoHoje';
+  d.style.cssText='margin:16px auto 4px;max-width:1100px;background:linear-gradient(135deg,#0B2A6B,#123A8F);border:1px solid rgba(210,255,0,.55);border-radius:18px;padding:14px 20px;text-align:center;color:#F4F8FF';
+  d.innerHTML='<strong style="font-size:17px">🔄 Atualizado hoje!</strong> <span style="opacity:.92">Novos eventos entram durante a semana — volta aqui todo dia e monta teu roteiro antes de todo mundo.</span>';
+  var dest=document.getElementById('destaques');
+  if(dest&&dest.parentNode) dest.parentNode.insertBefore(d,dest);
+})();
+</script>
 </body>
 </html>
