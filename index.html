@@ -3761,5 +3761,17 @@ window.cpfValido=function(cpf){
   if(dest&&dest.parentNode) dest.parentNode.insertBefore(d,dest);
 })();
 </script>
+<script>
+(function(){
+  /* Cidade sem praia com agenda aberta: chamada de praias some */
+  var semPraia=['porto-alegre','belo-horizonte','brasilia','manaus','belem'];
+  setInterval(function(){
+    var ag=document.getElementById('agendaCidade');
+    if(!ag||ag.classList.contains('hidden')) return;
+    if(semPraia.indexOf(ag.getAttribute('data-city'))===-1) return;
+    ['praiasStrip','praiasStrip2','praias-teaser'].forEach(function(id){var el=document.getElementById(id); if(el) el.style.display='none';});
+  },800);
+})();
+</script>
 </body>
 </html>
