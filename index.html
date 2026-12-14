@@ -3706,6 +3706,14 @@ window.cpfValido=function(cpf){
   d.innerHTML='<strong style="font-size:18px">🔜 Novos eventos chegando!</strong><div style="margin-top:6px;opacity:.92">O fim de semana passou — já estamos montando a programação do próximo. Volta daqui a pouco ou acessa o site durante a semana pra montar teu roteiro antes de todo mundo.</div>';
   var dest=document.getElementById('destaques');
   if(dest&&dest.parentNode) dest.parentNode.insertBefore(d,dest);
+  function trocaCapa(){
+    document.querySelectorAll('.pill').forEach(function(el){
+      if(/Sex \d+/.test(el.textContent)) el.textContent='🔜 Próximo fim de semana em breve';
+    });
+    var sub=document.getElementById('heroSub');
+    if(sub) sub.textContent='O fim de semana passou — os novos eventos do próximo já estão chegando. Acessa o site durante a semana e monta teu roteiro antes de todo mundo.';
+  }
+  trocaCapa(); setInterval(trocaCapa,3000);
 })();
 </script>
 </body>
