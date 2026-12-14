@@ -3443,5 +3443,29 @@ window.cpfValido=function(cpf){
   show(); setInterval(show,2800);
 })();
 </script>
+<script>
+/* Clima ao vivo na linha da previsão */
+(function(){
+  var label=document.getElementById('weatherCityLabel');
+  var source=document.getElementById('weatherSource');
+  if(!label||!source) return;
+  var cidades={'São José':[-27.5952,-48.6163],'Florianópolis':[-27.5969,-48.5495],'Rio de Janeiro':[-22.9068,-43.1729],'São Paulo':[-23.5614,-46.6559],'Belo Horizonte':[-19.9167,-43.9345],'Salvador':[-12.9714,-38.5014],'Recife':[-8.0476,-34.877],'Fortaleza':[-3.7319,-38.5267],'Curitiba':[-25.4284,-49.2733],'Porto Alegre':[-30.0346,-51.2177],'Brasília':[-15.8267,-47.9218],'Manaus':[-3.119,-60.0217],'Belém':[-1.4558,-48.4902]};
+  function atualizar(){
+    var nome=(label.textContent||'').replace('📍 Previsão para ','').split(' — ')[0].trim();
+    var c=cidades[nome]||cidades['São José'];
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[0]+'&longitude='+c[1]+'&current=temperature_2m,weather_code&timezone=America%2FSao_Paulo')
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d.current) return;
+        var agora=new Date();
+        var hora=agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+        var dia=agora.toLocaleDateString('pt-BR');
+        source.textContent='🌡️ '+Math.round(d.current.temperature_2m)+'°C agora · atualizado '+dia+' às '+hora;
+      }).catch(function(){});
+  }
+  atualizar(); setInterval(atualizar,600000);
+  new MutationObserver(function(){ atualizar(); }).observe(label,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body>
 </html>
