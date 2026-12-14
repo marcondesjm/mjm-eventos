@@ -3543,6 +3543,21 @@ window.cpfValido=function(cpf){
     b.textContent='✅ Confirma na agenda e pronto, toda sexta 17h';
   });
   sub.parentNode.insertBefore(b,sub.nextSibling);
+  var outra=document.createElement('button');
+  outra.type='button'; outra.textContent='Uso outra agenda (Samsung, Outlook…)';
+  outra.style.cssText='display:block;margin:8px auto 0;background:none;border:none;color:#C7D2FE;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px';
+  outra.addEventListener('click',function(){
+    var agora=new Date(); var sexta=new Date(agora); sexta.setHours(17,0,0,0);
+    var diff=(5-agora.getDay()+7)%7; if(diff===0&&agora>sexta)diff=7; sexta.setDate(sexta.getDate()+diff);
+    function fmt(d){return d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';}
+    var fim=new Date(sexta.getTime()+30*60000);
+    var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MJM Eventos//PT-BR','BEGIN:VEVENT','UID:mjm-eventos-sexta-'+Date.now()+'@mjm-eventos.vercel.app','DTSTAMP:'+fmt(agora),'DTSTART:'+fmt(sexta),'DTEND:'+fmt(fim),'RRULE:FREQ=WEEKLY;BYDAY=FR','SUMMARY:🎉 Rolês do fim de semana — MJM Eventos','DESCRIPTION:Sem plano pro fim de semana? Acessa https://mjm-eventos.vercel.app e monta teu roteiro. Atualizado toda semana!','URL:https://mjm-eventos.vercel.app','BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:🎉 Rolês do fim de semana — MJM Eventos','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var blob=new Blob([ics],{type:'text/calendar'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mjm-eventos-toda-sexta.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    outra.textContent='✅ Abre o arquivo baixado e confirma na tua agenda';
+  });
+  b.parentNode.insertBefore(outra,b.nextSibling);
 })();
 </script>
 </body>
