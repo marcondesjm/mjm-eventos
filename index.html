@@ -3123,8 +3123,8 @@ document.addEventListener('click',function(e){
       card.querySelectorAll('.btn-share-wa').forEach(function(a){a.remove();});
       selo(card.querySelector('.tagrow')||card);
       card.querySelectorAll('.btn-add').forEach(function(b){
-        b.disabled=false; b.style.opacity=''; b.style.cursor='';
-        if(!b.classList.contains('added')&&b.textContent.indexOf('Já passou')!==-1) b.textContent='+ Meu roteiro';
+        if(b.classList.contains('added')) return;
+        b.style.display='none';
       });
     });
     document.querySelectorAll('.pick').forEach(function(pk){
@@ -3137,6 +3137,7 @@ document.addEventListener('click',function(e){
       if(fim>agora) return;
       pk.setAttribute('data-ja-passou','1');
       pk.querySelectorAll('.btn-share-wa').forEach(function(a){a.remove();});
+      pk.querySelectorAll('.btn-add').forEach(function(b){ if(!b.classList.contains('added')) b.style.display='none'; });
       selo(pk.querySelector('.tagrow')||pk.querySelector('.pick-body')||pk);
     });
   }
