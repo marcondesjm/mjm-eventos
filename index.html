@@ -2958,7 +2958,7 @@ html[data-theme="light"]{--bg:#EDF1F4;--surface:#FFFFFF;--surface2:#E6ECF0;--ink
   function showPerdeu(){
     tick.style.opacity='0';
     setTimeout(function(){
-      var x=uniq[ti%uniq.length]; ti++;
+      lista=semRoteiro(); if(!lista.length) return; var x=lista[ti%lista.length]; ti++;
       tick.innerHTML='<strong style="color:#FFFFFF">'+x.t+'</strong> <span style="color:#D2FF00;font-weight:800;font-size:12px">· '+x.d+'</span>';
       tick.style.opacity='1';
     },ti===0?0:350);
@@ -3432,13 +3432,22 @@ window.cpfValido=function(cpf){
     return dias.every(function(d){return ordem[d]<posHoje;});
   }).map(function(x){return {t:x.t,d:x.d.split(' ').map(function(d){return nomes[d];}).join(' + ')};});
   var seen={},uniq=past.filter(function(x){if(seen[x.t])return false;seen[x.t]=1;return true;});
-  if(!uniq.length) return;
+  function semRoteiro(){
+    var titulos=[];
+    try{ titulos=JSON.parse(localStorage.getItem('mjm-roteiro')||'[]').map(function(it){return (it.title||'').toLowerCase();}); }catch(e){}
+    return uniq.filter(function(x){
+      var t=x.t.toLowerCase();
+      return !titulos.some(function(rt){ return rt && (t.indexOf(rt)!==-1 || rt.indexOf(t)!==-1 || t.split('—')[0].trim()===rt.split('—')[0].trim()); });
+    });
+  }
+  var lista=semRoteiro();
+  if(!lista.length) return;
   var tick=document.getElementById('perdeuTicker'); if(!tick) return;
   var ti=0;
   function show(){
     tick.style.opacity='0';
     setTimeout(function(){
-      var x=uniq[ti%uniq.length]; ti++;
+      lista=semRoteiro(); if(!lista.length) return; var x=lista[ti%lista.length]; ti++;
       tick.innerHTML='<strong style="color:#FFFFFF">'+x.t+'</strong> <span style="color:#D2FF00;font-weight:800;font-size:12px">· '+x.d+'</span>';
       tick.style.opacity='1';
     },350);
