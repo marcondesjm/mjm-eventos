@@ -3712,6 +3712,8 @@ window.cpfValido=function(cpf){
     });
     var sub=document.getElementById('heroSub');
     if(sub) sub.textContent='O fim de semana passou — os novos eventos do próximo já estão chegando. Acessa o site durante a semana e monta teu roteiro antes de todo mundo.';
+    var chips=document.getElementById('heroChips');
+    if(chips) chips.innerHTML='<span>🔜 <b>Novos rolês em breve</b></span><span>🔔 <b>Lembrete 2h antes</b></span>';
   }
   trocaCapa(); setInterval(trocaCapa,3000);
 })();
