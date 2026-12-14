@@ -3508,5 +3508,39 @@ window.cpfValido=function(cpf){
   atualizar(); setInterval(atualizar,1800000);
 })();
 </script>
+<script>
+/* Lembrete toda sexta pra voltar ao site */
+(function(){
+  var sub=document.getElementById('heroSub'); if(!sub) return;
+  var b=document.createElement('button');
+  b.type='button';
+  b.textContent='🔔 Me lembra toda sexta';
+  b.style.cssText='display:inline-block;margin:12px 0 0;background:rgba(210,255,0,.14);color:#D2FF00;border:1px solid #D2FF00;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;font:inherit;font-size:15px';
+  b.addEventListener('click',function(){
+    var agora=new Date();
+    var sexta=new Date(agora); sexta.setHours(17,0,0,0);
+    var diff=(5-agora.getDay()+7)%7;
+    if(diff===0 && agora>sexta) diff=7;
+    sexta.setDate(sexta.getDate()+diff);
+    function fmt(d){return d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';}
+    var fim=new Date(sexta.getTime()+30*60000);
+    var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MJM Eventos//PT-BR','BEGIN:VEVENT',
+      'UID:mjm-eventos-sexta-'+Date.now()+'@mjm-eventos.vercel.app',
+      'DTSTAMP:'+fmt(agora),'DTSTART:'+fmt(sexta),'DTEND:'+fmt(fim),
+      'RRULE:FREQ=WEEKLY;BYDAY=FR',
+      'SUMMARY:🎉 Rolês do fim de semana — MJM Eventos',
+      'DESCRIPTION:Sem plano pro fim de semana? Acessa https://mjm-eventos.vercel.app e monta teu roteiro. Atualizado toda semana!',
+      'URL:https://mjm-eventos.vercel.app',
+      'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:🎉 Rolês do fim de semana — MJM Eventos','END:VALARM',
+      'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var blob=new Blob([ics],{type:'text/calendar'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='mjm-eventos-toda-sexta.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    b.textContent='✅ Lembrete criado! Abre o arquivo e confirma na agenda';
+  });
+  sub.parentNode.insertBefore(b,sub.nextSibling);
+})();
+</script>
 </body>
 </html>
