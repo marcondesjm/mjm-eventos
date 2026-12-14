@@ -3410,8 +3410,11 @@ window.cpfValido=function(cpf){
 (function(){
   var footer=document.querySelector('footer'); if(!footer) return;
   var rotators=document.querySelectorAll('.strip-rotator');
+  var domHead=null;
+  document.querySelectorAll('.day-head h3').forEach(function(h){ if(h.textContent.trim()==='Domingo') domHead=h.closest('.day-head'); });
   rotators.forEach(function(el,i){
-    if(i===0){ footer.parentNode.insertBefore(el,footer); }
+    if(i===0 && domHead){ domHead.parentNode.insertBefore(el,domHead); }
+    else if(i===0){ footer.parentNode.insertBefore(el,footer); }
     else { el.remove(); }
   });
 })();
@@ -3465,6 +3468,34 @@ window.cpfValido=function(cpf){
   }
   atualizar(); setInterval(atualizar,600000);
   new MutationObserver(function(){ atualizar(); }).observe(label,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<script>
+/* Alerta de chuva atualizado ao vivo */
+(function(){
+  var alertBox=document.getElementById('weatherAlert'); if(!alertBox) return;
+  var label=document.getElementById('weatherCityLabel');
+  var cidades={'São José':[-27.5952,-48.6163],'Florianópolis':[-27.5969,-48.5495],'Rio de Janeiro':[-22.9068,-43.1729],'São Paulo':[-23.5614,-46.6559],'Belo Horizonte':[-19.9167,-43.9345],'Salvador':[-12.9714,-38.5014],'Recife':[-8.0476,-34.877],'Fortaleza':[-3.7319,-38.5267],'Curitiba':[-25.4284,-49.2733],'Porto Alegre':[-30.0346,-51.2177],'Brasília':[-15.8267,-47.9218],'Manaus':[-3.119,-60.0217],'Belém':[-1.4558,-48.4902]};
+  function atualizar(){
+    var nome=label?((label.textContent||'').replace('📍 Previsão para ','').split(' — ')[0].trim()):'São José';
+    var c=cidades[nome]||cidades['São José'];
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[0]+'&longitude='+c[1]+'&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=America%2FSao_Paulo')
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d.daily) return;
+        var probs=d.daily.precipitation_probability_max||[];
+        var maxProb=Math.max.apply(null,probs.concat([0]));
+        var agora=new Date();
+        var quando=agora.toLocaleDateString('pt-BR')+' às '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+        var titulo=maxProb>=50?'⚠️ Leva guarda-chuva':'☀️ Tempo firme';
+        var texto=maxProb>=50
+          ? 'Chance de chuva de até '+maxProb+'% nos próximos dias em '+nome+' (atualizado '+quando+'). Programa coberto é o plano seguro; ao ar livre, capa de chuva resolve.'
+          : 'Chance de chuva baixa (até '+maxProb+'%) nos próximos dias em '+nome+' (atualizado '+quando+'). Aproveita os rolês ao ar livre!';
+        var h=alertBox.querySelector('h3,strong'); if(h) h.textContent=titulo;
+        var p=alertBox.querySelector('p'); if(p) p.textContent=texto;
+      }).catch(function(){});
+  }
+  atualizar(); setInterval(atualizar,1800000);
 })();
 </script>
 </body>
