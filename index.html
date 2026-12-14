@@ -3126,6 +3126,7 @@ document.addEventListener('click',function(e){
         if(b.classList.contains('added')) return;
         b.style.display='none';
       });
+      card.querySelectorAll('.card-foot a, .price').forEach(function(a){ a.style.display='none'; });
     });
     document.querySelectorAll('.pick').forEach(function(pk){
       var t=(pk.querySelector('.tagrow')||{}).textContent||'';
@@ -3138,6 +3139,7 @@ document.addEventListener('click',function(e){
       pk.setAttribute('data-ja-passou','1');
       pk.querySelectorAll('.btn-share-wa').forEach(function(a){a.remove();});
       pk.querySelectorAll('.btn-add').forEach(function(b){ if(!b.classList.contains('added')) b.style.display='none'; });
+      pk.querySelectorAll('.card-foot a, .price').forEach(function(a){ a.style.display='none'; });
       selo(pk.querySelector('.tagrow')||pk.querySelector('.pick-body')||pk);
     });
   }
