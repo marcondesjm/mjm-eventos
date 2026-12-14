@@ -3533,11 +3533,14 @@ window.cpfValido=function(cpf){
       'URL:https://mjm-eventos.vercel.app',
       'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:🎉 Rolês do fim de semana — MJM Eventos','END:VALARM',
       'END:VEVENT','END:VCALENDAR'].join('\r\n');
-    var blob=new Blob([ics],{type:'text/calendar'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob); a.download='mjm-eventos-toda-sexta.ics';
-    document.body.appendChild(a); a.click(); a.remove();
-    b.textContent='✅ Lembrete criado! Abre o arquivo e confirma na agenda';
+    var url='https://calendar.google.com/calendar/render?action=TEMPLATE'
+      +'&text='+encodeURIComponent('🎉 Rolês do fim de semana — MJM Eventos')
+      +'&dates='+fmt(sexta)+'/'+fmt(fim)
+      +'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY=FR')
+      +'&details='+encodeURIComponent('Sem plano pro fim de semana? Acessa https://mjm-eventos.vercel.app e monta teu roteiro. Atualizado toda semana!')
+      +'&location='+encodeURIComponent('https://mjm-eventos.vercel.app');
+    window.open(url,'_blank');
+    b.textContent='✅ Confirma na agenda e pronto, toda sexta 17h';
   });
   sub.parentNode.insertBefore(b,sub.nextSibling);
 })();
