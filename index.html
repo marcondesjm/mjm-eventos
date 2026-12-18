@@ -4185,22 +4185,40 @@ window.cpfValido=function(cpf){
 })();
 </script>
 <script>
-/* Fiscalizacao 14/12: faixa rotativa unica visivel entre sabado e domingo (nao remove nada; respeita cidade sem praia) */
+/* Faixa rotativa unica e visivel entre sabado e domingo, na cidade atual.
+   Cidade sem praia ve so o anuncio, nunca praia de outra cidade. */
 (function(){
   var semPraia=['porto-alegre','belo-horizonte','brasilia','manaus','belem'];
-  function semPraiaAtiva(){ var ag=document.getElementById('agendaCidade'); return ag && !ag.classList.contains('hidden') && semPraia.indexOf(ag.getAttribute('data-city'))!==-1; }
-  function fix(){
-    if(semPraiaAtiva()) return;
-    var r=document.getElementById('stripRotator'); if(!r) return;
-    var r2=document.getElementById('stripRotator2'); if(r2) r2.remove();
-    var dom=document.querySelector('[data-day-section="dom"]');
-    if(dom && dom.parentNode && r.nextSibling!==dom) dom.parentNode.insertBefore(r,dom);
-    var strips=r.querySelectorAll('.praias-strip');
-    if(strips.length && !r.querySelector('.praias-strip.on')) strips[0].classList.add('on');
-    r.style.display='block'; strips.forEach(function(s){ s.style.display = s.classList.contains('on') ? 'flex' : 'none'; });
+  function cidadeAtual(){
+    var ag=document.getElementById('agendaCidade');
+    return (ag && !ag.classList.contains('hidden')) ? (ag.getAttribute('data-city')||'') : '';
   }
-  fix(); setTimeout(fix,800); setTimeout(fix,2500); setInterval(fix,4000);
+  function garante(){
+    var r2=document.getElementById('stripRotator2'); if(r2) r2.remove();
+    var r=document.getElementById('stripRotator');
+    if(!r){
+      r=document.createElement('div'); r.className='strip-rotator'; r.id='stripRotator';
+      r.innerHTML='<a class="praias-strip on" id="praiasStrip" href="/praias.html?cidade=florianopolis"><span class="praias-strip-tag" id="praiasStripTag">🏖️ Verão em Floripa</span><span class="praias-strip-txt"><strong id="praiasStripTitle">Qual praia hoje?</strong> Condição do mar ao vivo, clima de cada praia e eventos da temporada.</span><span class="praias-strip-cta">Ver as praias →</span></a>'
+        +'<a class="praias-strip" href="https://wa.me/5548996029392?text=Quero%20anunciar%20no%20MJM%20Eventos" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#041137,#0B2A6B);border-style:dashed"><span class="praias-strip-tag">📣 Anuncie aqui</span><span class="praias-strip-txt"><strong>Seu anúncio pode ficar aqui</strong> e aparecer pra quem procura rolê no fim de semana.</span><span class="praias-strip-cta">Chamar no WhatsApp →</span></a>';
+    }
+    var cidade=cidadeAtual();
+    var alvo=cidade?document.querySelector('#cityDays [data-cday="dom"]'):document.querySelector('[data-day-section="dom"]');
+    if(alvo && alvo.parentNode && r.nextSibling!==alvo) alvo.parentNode.insertBefore(r,alvo);
+    r.style.display='block'; r.style.visibility='visible'; r.style.opacity='1';
+    var strips=Array.prototype.slice.call(r.querySelectorAll('.praias-strip'));
+    var vis=strips.filter(function(s,i){ return !(i===0 && semPraia.indexOf(cidade)!==-1); });
+    if(!vis.length) vis=strips.slice(1);
+    var idx=Math.floor(Date.now()/4000)%vis.length;
+    strips.forEach(function(s){
+      var on=s===vis[idx];
+      s.classList.toggle('on',on);
+      s.style.display=on?'flex':'none';
+      s.style.visibility=on?'visible':'hidden';
+    });
+  }
+  garante(); setTimeout(garante,800); setTimeout(garante,2500); setInterval(garante,1000);
 })();
+
 </script>
 <script>
 /* Fiscalizacao 18/12 15h40: aviso "Agendando" nao fica travado na tela */
