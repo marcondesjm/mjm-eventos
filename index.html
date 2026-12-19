@@ -4332,7 +4332,7 @@ window.cpfValido=function(cpf){
 })();
 </script>
 <style>
-.card{position:relative}.card .tagrow{padding-right:0}.card h4{padding-right:104px;min-height:54px}.card>p{padding-right:0;margin-top:34px}.card .card-thumb{position:absolute;top:58px;right:14px;width:96px;height:96px;object-fit:cover;border-radius:14px;border:2px solid rgba(210,255,0,.45)}
+.card{position:relative}.card .tagrow{padding-right:0}.card h4{padding-right:104px;min-height:54px}.card>p{padding-right:0;margin-top:34px}@media(min-width:641px){.card>p{margin-top:64px}}.card .card-thumb{position:absolute;top:58px;right:14px;width:96px;height:96px;object-fit:cover;border-radius:14px;border:2px solid rgba(210,255,0,.45)}
 .card.ja-passou .card-thumb,.card.passou .card-thumb{filter:grayscale(1);opacity:.55}
 @media (max-width:480px){.card .card-thumb{width:84px;height:84px}.card .tagrow{padding-right:0}}
 </style>
@@ -4385,9 +4385,12 @@ window.cpfValido=function(cpf){
     var src=document.getElementById('weatherSource');
     if(!pill||!src) return;
     var m=(src.textContent||'').match(/(\d{1,2})°C agora/);
-    var base=pill.textContent.replace(/ · 🌡️ \d{1,2}°C agora/,'').trim();
-    pill.textContent=m?base+' · 🌡️ '+m[1]+'°C agora':base;
+    var base=pill.textContent.replace(/ · 🌡️ \d{1,2}°C agora ›/,'').trim();
+    pill.textContent=m?base+' · 🌡️ '+m[1]+'°C agora ›':base;
   }
+  var pillEl=document.getElementById('heroPillDate');
+  if(pillEl){ pillEl.style.cursor='pointer'; pillEl.title='Ver previsão do tempo';
+    pillEl.addEventListener('click',function(){ var w=document.querySelector('.weather-head'); if(w) w.scrollIntoView({behavior:'smooth',block:'start'}); }); }
   syncTemp(); setInterval(syncTemp,4000);
 })();
 </script>
