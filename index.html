@@ -3093,10 +3093,20 @@ p{text-wrap:pretty}
     if(form) form.addEventListener('submit',function(){ setTimeout(close,350); });
     var detect=document.getElementById('btnDetect');
     if(detect) detect.addEventListener('click',function(){ setTimeout(close,600); });
+    mini.style.display='none'; /* trocar cidade mora na pilula do topo */
+    var pillTop=document.getElementById('heroPillLoc');
+    if(pillTop){
+      pillTop.style.cursor='pointer';
+      pillTop.setAttribute('role','button');
+      pillTop.setAttribute('aria-haspopup','dialog');
+      pillTop.title='Trocar cidade';
+      pillTop.addEventListener('click',open);
+    }
     function syncMini(){
       var pill=document.getElementById('heroPillLoc');
-      var t=pill?pill.textContent.replace(' — você está aqui','').trim():'';
+      var t=pill?pill.textContent.replace(' — você está aqui','').replace(' · Trocar cidade ›','').trim():'';
       miniTxt.textContent=t&&t.indexOf('Detectando')===-1?t:'📍 Sua cidade';
+      if(pill&&pill.textContent.indexOf('Trocar cidade')===-1) pill.textContent=pill.textContent.trim()+' · Trocar cidade ›';
     }
     syncMini();
     setInterval(syncMini,1500);
