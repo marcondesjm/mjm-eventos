@@ -3129,7 +3129,7 @@ p{text-wrap:pretty}
   })();
 </script>
 <script>
-/* Contador de acessos e origem (sem cookie; 1 contagem por sessão) */
+/* Contador de acessos e origem (sem cookie; 1 contagem por aparelho por dia) */
 (function(){
   var NS='mjm-eventos-vercel-app', API='https://abacus.jasoncameron.dev';
   var el=document.getElementById('visitStats'); if(!el||!window.fetch) return;
@@ -3162,7 +3162,12 @@ p{text-wrap:pretty}
       return r.ok?r.json().then(function(d){return d.value||0;}):0;
     }).catch(function(){return 0;}); }
   var counted=false;
-  try{ counted=sessionStorage.getItem('mjm-visit-counted')==='1'; if(!counted) sessionStorage.setItem('mjm-visit-counted','1'); }catch(e){}
+  try{
+    var agoraC=new Date();
+    var hojeStr=agoraC.getFullYear()+'-'+String(agoraC.getMonth()+1).padStart(2,'0')+'-'+String(agoraC.getDate()).padStart(2,'0');
+    counted=localStorage.getItem('mjm-visit-counted-date')===hojeStr;
+    if(!counted) localStorage.setItem('mjm-visit-counted-date',hojeStr);
+  }catch(e){}
   var ch=channel();
   var jobs=[];
   if(!counted){
