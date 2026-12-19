@@ -514,6 +514,11 @@ p{text-wrap:pretty}
 @media (max-width:640px){
   .praias-strip-txt{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
   .praias-strip{padding:14px;gap:10px}
+@media (max-width:640px){
+  .praias-strip.on{flex-direction:column;align-items:flex-start;gap:8px}
+  .praias-strip-txt{flex:none;width:100%}
+  .praias-strip-cta{align-self:flex-end}
+}
 }
 @media (prefers-reduced-motion:reduce){
   .pisca-semana,#vocePerdeu>div{animation:none!important}
