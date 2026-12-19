@@ -4390,7 +4390,8 @@ window.cpfValido=function(cpf){
   }
   var pillEl=document.getElementById('heroPillDate');
   if(pillEl){ pillEl.style.cursor='pointer'; pillEl.title='Ver previsão do tempo';
-    pillEl.addEventListener('click',function(){ var w=document.querySelector('.weather-head'); if(w) w.scrollIntoView({behavior:'smooth',block:'start'}); }); }
+    var wHead=document.querySelector('.weather-head'); if(wHead) wHead.style.display='none';
+    pillEl.addEventListener('click',function(){ var w=document.querySelector('.weather-head'); var abrir=document.body.classList.contains('topo-enxuto'); if(w) w.click(); if(abrir){ var box=document.querySelector('.weather'); if(box) setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'});},80); } }); }
   syncTemp(); setInterval(syncTemp,4000);
 })();
 </script>
