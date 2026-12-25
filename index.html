@@ -725,9 +725,9 @@ p{text-wrap:pretty}
   <div class="filters floripa-block">
     <div class="filters-inner" role="group" aria-label="Filtrar eventos">
       <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
-      <button class="chip" data-filter="sex" aria-pressed="false">Sexta 18</button>
-      <button class="chip" data-filter="sab" aria-pressed="false">Sábado 19</button>
-      <button class="chip" data-filter="dom" aria-pressed="false">Domingo 20</button>
+      <button class="chip" data-filter="sex" aria-pressed="false">Sexta 25</button>
+      <button class="chip" data-filter="sab" aria-pressed="false">Sábado 26</button>
+      <button class="chip" data-filter="dom" aria-pressed="false">Domingo 27</button>
       <button class="chip" data-filter="free" aria-pressed="false">Grátis</button>
       <button class="chip" data-filter="perto" aria-pressed="false">Perto de casa</button>
       <a class="chip" href="https://wa.me/5548996029392?text=Quero%20anunciar%20no%20MJM%20Eventos" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-style:dashed;border-color:#D2FF00;color:#D2FF00;font-weight:900">📣 Anuncie aqui</a>
@@ -1163,9 +1163,9 @@ p{text-wrap:pretty}
     <div class="filters" style="position:static;margin-top:12px">
       <div class="filters-inner" role="group" aria-label="Filtrar eventos da cidade">
         <button class="chip" data-cfilter="all" aria-pressed="true">Todos</button>
-        <button class="chip" data-cfilter="sex" aria-pressed="false">Sexta 18</button>
-        <button class="chip" data-cfilter="sab" aria-pressed="false">Sábado 19</button>
-        <button class="chip" data-cfilter="dom" aria-pressed="false">Domingo 20</button>
+        <button class="chip" data-cfilter="sex" aria-pressed="false">Sexta 25</button>
+        <button class="chip" data-cfilter="sab" aria-pressed="false">Sábado 26</button>
+        <button class="chip" data-cfilter="dom" aria-pressed="false">Domingo 27</button>
         <button class="chip" data-cfilter="free" aria-pressed="false">Grátis</button>
       </div>
     </div>
@@ -2257,8 +2257,6 @@ p{text-wrap:pretty}
       ["curteapp.com.br","https://curteapp.com.br/eventos-mec/"],
     ]},
     "curitiba": { label:"Curitiba — PR", events:[
-      E("sab","Roda-Gigante de Natal na Rua XV",[["Natal","amber"],["Grátis","teal"],["Família","blue"]],"Último dia da roda-gigante natalina da Rua XV de Novembro, gratuita.","🕓 Sáb 16h às 22h","Rua XV de Novembro · Centro",-25.43,-49.27,1,"GRÁTIS","https://guia.curitiba.pr.gov.br/evento/natal-o-boticario-na-rua-xv-de-novembro/11848","Programação ↗"),
-      E("sab dom","O Natal da Natureza: Show de Águas no Parque Tingui",[["Natal","amber"],["Grátis","teal"],["Família","blue"]],"Show de águas e luzes do Natal de Curitiba no Parque Tingui, com pocket à tarde e apresentação completa à noite.","🕓 Sáb e dom pocket 16h · completo 20h","Parque Tingui · São João",-25.39,-49.31,1,"GRÁTIS","https://otrotamundos.com/o-que-fazer-em-curitiba-26-e-27-de-dezembro/","Programação ↗"),
       E("sab","Sabadou! Stand Up de Natal no Gaslight",[["Teatro","blue"]],"Sessão noturna de stand-up de Natal no Gaslight Comedy Club.","🕥 Sáb 22h30","Gaslight Comedy Club, R. Sete de Abril 835 · Alto da XV",-25.42,-49.25,0,"a partir de R$ 38,99","https://otrotamundos.com/o-que-fazer-em-curitiba-26-e-27-de-dezembro/","Programação ↗"),
       E("sab dom","Roma e Pompeia no Shopping Estação",[["Exposição","amber"],["Família","blue"]],"Exposição imersiva com 246 itens, peças originais e réplicas do mundo romano, em cartaz até 31/01.","🕙 Sáb 10h às 22h · Dom 12h às 21h","Shopping Estação, Piso L2, Av. Sete de Setembro 2775 · Rebouças",-25.44,-49.26,0,"R$ 100 · meia R$ 50","https://otrotamundos.com/o-que-fazer-em-curitiba-26-e-27-de-dezembro/","Programação ↗"),
       E("sab dom","55 Anos de Luz — Beto Bruel no MIS-PR",[["Exposição","amber"],["Grátis","teal"]],"Acervo do iluminador Beto Bruel desde 1971 no Museu da Imagem e do Som do Paraná.","🕙 Sáb e dom 10h às 18h","MIS-PR, R. Barão do Rio Branco 395 · Centro",-25.43,-49.27,1,"GRÁTIS","https://otrotamundos.com/o-que-fazer-em-curitiba-26-e-27-de-dezembro/","Programação ↗"),
@@ -2660,6 +2658,7 @@ p{text-wrap:pretty}
     if(/Natal/.test(tags)) s += 1;
     if(ev.d.indexOf('sab') !== -1) s += 1;
     if(ev.d.indexOf('dom') !== -1) s += 1;
+    if(typeof PICK_IMAGES !== 'undefined' && PICK_IMAGES[ev.t]) s += 5;
     return s;
   }
   /* Fotos reais e distintas dos destaques de cada cidade (buscadas em 12/12/2026; fontes no relatório da coleta) */
@@ -2716,7 +2715,14 @@ p{text-wrap:pretty}
     var sorted = cd.events.filter(evRemaining).sort(function(a,b){ return pickScore(b) - pickScore(a); });
     if(!sorted.length){ sec.classList.add('hidden'); return; }
     var chosen = [];
-    function take(ev, label){ if(ev && chosen.every(function(c){ return c.ev !== ev; }) && chosen.length < 3) chosen.push({ ev: ev, label: label }); }
+    function normTxt(x){ return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){ return w.length>2; }); }
+    function mesmoRole(a,b){
+      var pa=normTxt((a.place||'').split('·')[0]).join(' '), pb=normTxt((b.place||'').split('·')[0]).join(' ');
+      if(!pa || pa!==pb) return false;
+      var ta=normTxt(a.t), tb=normTxt(b.t), inter=ta.filter(function(w){ return tb.indexOf(w)!==-1; }).length;
+      return inter >= Math.min(ta.length,tb.length)*0.5;
+    }
+    function take(ev, label){ if(ev && chosen.every(function(c){ return c.ev !== ev && !mesmoRole(c.ev,ev); }) && chosen.length < 3) chosen.push({ ev: ev, label: label }); }
     take(sorted[0], 'O grande');
     take(sorted.filter(function(ev){ return ev.free; })[0], 'Grátis');
     var third = sorted.filter(function(ev){
