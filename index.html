@@ -706,7 +706,7 @@ p{text-wrap:pretty}
   @media(max-width:640px){.missions-mini{font-size:14px}.missions-share{width:100%}.btn-eu-fui{flex:1 1 auto}}
 </style>
 <button class="plan-mini missions-mini" id="missionsMini" type="button" aria-haspopup="dialog" aria-controls="missionsModal">
-  <span id="missionsMiniTxt">🏆 Missões do fim de semana · 0/3 · 0 pontos</span><b>Abrir</b>
+  <span id="missionsMiniTxt">🏆 Missões do fim de semana · 0/3 · 🪙 0 moedas</span><b>Abrir</b>
 </button>
 <div class="plan-modal missions-modal" id="missionsModal" role="dialog" aria-modal="true" aria-labelledby="missionsTitle" aria-hidden="true">
   <section class="planbox missions-box">
@@ -714,7 +714,7 @@ p{text-wrap:pretty}
     <h2 id="missionsTitle">🏆 Missões do fim de semana</h2>
     <p id="missionsCity">Complete as 3 missões na cidade que está na tela.</p>
     <div class="missions-score" aria-live="polite">
-      <span><b id="missionsPoints">0</b> pontos</span>
+      <span class="missions-wallet">🪙 <b id="missionsPoints">0</b> moedas</span>
       <span>Progresso <b id="missionsProgressTxt">0/3</b></span>
     </div>
     <div class="missions-progress" aria-hidden="true"><i id="missionsProgressBar"></i></div>
@@ -722,7 +722,7 @@ p{text-wrap:pretty}
     <h3 style="color:#fff;margin:18px 0 6px;font-size:17px">Medalhas</h3>
     <div class="missions-medals" id="missionsMedals"></div>
     <a class="missions-share" id="missionsShare" href="https://wa.me/?text=Completei%20miss%C3%B5es%20no%20MJM%20Eventos%20%F0%9F%8F%86%20https%3A%2F%2Fmjm-eventos.vercel.app%2F%3Futm_source%3Dwhatsapp" target="_blank" rel="noopener">💬 Compartilhar conquista</a>
-    <p class="missions-note">Toque em “Eu fui” no card durante o rolê. Os pontos ficam salvos neste aparelho.</p>
+    <p class="missions-note">Toque em “Eu fui” no card durante o rolê. As moedas ficam salvas neste aparelho.</p>
   </section>
 </div>
 <!-- FIM MISSOES MVP: barrinha e popup -->
@@ -5334,9 +5334,9 @@ html[data-theme="dark"]{color-scheme:dark}
     'porto-alegre':'Porto Alegre', 'recife':'Recife', 'fortaleza':'Fortaleza'
   };
   var MISSOES = [
-    { id:'gratis', ico:'🆓', titulo:'1 rolê grátis', dica:'Check-in em evento gratuito vale 50 pontos.' },
-    { id:'familia', ico:'👨‍👩‍👧', titulo:'1 rolê em família', dica:'Procure a etiqueta Família ou programa infantil.' },
-    { id:'praia-feira', ico:'🏖️', titulo:'1 praia ou feira', dica:'Vale evento na praia, feira de rua ou feira criativa.' }
+    { id:'gratis', ico:'🆓', titulo:'1 rolê grátis', valor:'+50 🪙', dica:'Check-in em evento gratuito.' },
+    { id:'familia', ico:'👨‍👩‍👧', titulo:'1 rolê em família', valor:'+50 a +100 🪙', dica:'Etiqueta Família ou programa infantil.' },
+    { id:'praia-feira', ico:'🏖️', titulo:'1 praia ou feira', valor:'+50 a +100 🪙', dica:'Evento na praia ou feira.' }
   ];
   var MEDALHAS = [
     { id:'primeira', ico:'⭐', titulo:'Primeira missão' },
@@ -5415,7 +5415,7 @@ html[data-theme="dark"]{color-scheme:dark}
     var pontos = pontosTotais();
     var mini = document.getElementById('missionsMiniTxt');
     if(mini){
-      var txt = '🏆 Missões do fim de semana · ' + prog + '/3 · ' + pontos + ' pontos';
+      var txt = '🏆 Missões do fim de semana · ' + prog + '/3 · 🪙 ' + pontos + ' moedas';
       if(mini.textContent !== txt) mini.textContent = txt;
     }
     var cityEl = document.getElementById('missionsCity');
@@ -5430,7 +5430,7 @@ html[data-theme="dark"]{color-scheme:dark}
     if(list){
       list.innerHTML = MISSOES.map(function(m){
         var done = !!feitos[m.id];
-        return '<li class="' + (done ? 'done' : '') + '"><span class="missions-ico">' + (done ? '✅' : m.ico) + '</span><span><b>' + esc(m.titulo) + '</b><small>' + esc(done ? 'Missão completa nesta edição.' : m.dica) + '</small></span></li>';
+        return '<li class="' + (done ? 'done' : '') + '"><span class="missions-ico">' + (done ? '✅' : m.ico) + '</span><span class="missions-card-txt"><b>' + esc(m.titulo) + '</b><small>' + esc(done ? 'Missão completa nesta edição.' : m.dica) + '</small></span><span class="missions-value">' + esc(m.valor || '') + '</span></li>';
       }).join('');
     }
     var medals = medalhas();
@@ -5443,7 +5443,7 @@ html[data-theme="dark"]{color-scheme:dark}
     }
     var share = document.getElementById('missionsShare');
     if(share){
-      var msg = 'Estou nas missões do MJM Eventos 🏆 ' + prog + '/3 missões e ' + pontos + ' pontos. Vem montar teu fim de semana: https://mjm-eventos.vercel.app/?utm_source=whatsapp';
+      var msg = 'Estou nas missões do MJM Eventos 🏆 ' + prog + '/3 missões e 🪙 ' + pontos + ' moedas. Vem montar teu fim de semana: https://mjm-eventos.vercel.app/?utm_source=whatsapp';
       share.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
     }
   }
@@ -5645,8 +5645,8 @@ html[data-theme="dark"]{color-scheme:dark}
     save(state);
     scan();
     if(typeof window.showToast === 'function'){
-      window.showToast('🏆', 'Check-in feito: +' + info.pontos + ' pontos',
-        ganhouBonus ? 'Missões completas nesta cidade. Bônus de 50 pontos liberado.' : 'Progresso: ' + progresso(info.cidade) + '/3 missões nesta cidade.',
+      window.showToast('🪙', 'Check-in feito: +' + info.pontos + ' moedas',
+        ganhouBonus ? 'Missões completas nesta cidade. Bônus de 50 moedas liberado.' : 'Progresso: ' + progresso(info.cidade) + '/3 missões nesta cidade.',
         5200, false);
     }
     return true;
@@ -5712,6 +5712,197 @@ html[data-theme="dark"]{color-scheme:dark}
   window.MJM_MISSOES = { scan:scan, render:render, edicao:EDICAO.id };
 })();
 </script>
+
+
+<!-- MENU APP 29/12/2026: menu inferior, moedas, resgatar e ranking honestos. Coleta futura preserva este bloco. -->
+<style>
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  #themeBtn{bottom:calc(170px + env(safe-area-inset-bottom,0px))!important}
+  #topBtn{bottom:calc(234px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  .missions-score{align-items:center}
+  .missions-wallet{font-size:17px}
+  .missions-wallet b{font-size:34px!important;line-height:1;color:#D2FF00}
+  .missions-list li{align-items:center}
+  .missions-card-txt{flex:1;min-width:0}
+  .missions-value{flex:0 0 auto;background:rgba(210,255,0,.16);border:1px solid rgba(210,255,0,.55);color:#D2FF00;border-radius:999px;padding:6px 9px;font-size:12.5px;font-weight:900;white-space:nowrap}
+  .missions-list li.done .missions-value{background:#D2FF00;color:#041137}
+  .app-nav{position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(4,17,55,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(210,255,0,.35);box-shadow:0 -8px 28px rgba(0,0,0,.35);box-sizing:border-box}
+  .app-tab{position:relative;flex:1 1 0;min-width:0;min-height:54px;border:0;border-radius:16px;background:transparent;color:#C9D8EA;font:inherit;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:5px 2px;box-sizing:border-box}
+  .app-tab .app-ico{font-size:21px;line-height:1.1}
+  .app-tab.on{background:#D2FF00;color:#041137}
+  .app-badge{position:absolute;top:3px;right:calc(50% - 27px);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#D2FF00;color:#041137;border:2px solid #041137;font-size:11px;font-weight:900;display:grid;place-items:center;box-sizing:border-box}
+  .app-tab.on .app-badge{background:#041137;color:#D2FF00;border-color:#D2FF00}
+  .app-modal{position:fixed;inset:0;z-index:92;background:rgba(2,8,28,.72);display:none;align-items:flex-end;justify-content:center}
+  .app-modal.open{display:flex}
+  .app-box{width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;background:linear-gradient(160deg,#0B2A6B,#041137);color:#F4F8FF;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+  .app-box h2{margin:0 48px 8px 0;font-size:24px;color:#fff}
+  .app-box p{color:#C9D8EA;line-height:1.55;margin:8px 0}
+  .app-close{float:right;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+  .app-wallet{display:flex;align-items:center;gap:12px;background:rgba(210,255,0,.13);border:1px solid rgba(210,255,0,.55);border-radius:18px;padding:16px;margin:14px 0}
+  .app-wallet .coin{font-size:38px;line-height:1}
+  .app-wallet b{font-size:36px;line-height:1;color:#D2FF00}
+  .app-wallet span{display:block;color:#C9D8EA;font-size:13px;font-weight:800;margin-top:3px}
+  .app-cta{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;background:#25D366;color:#041137;font-weight:900;text-decoration:none;padding:12px 18px;margin-top:16px;box-sizing:border-box;text-align:center}
+  .app-level{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px;margin:14px 0}
+  .app-level .medal{font-size:38px;line-height:1}
+  .app-level b{font-size:21px;color:#fff}
+  .app-level span{display:block;color:#C9D8EA;font-size:13.5px;margin-top:3px;line-height:1.45}
+  @media(min-width:641px){
+    .app-nav{left:50%;right:auto;transform:translateX(-50%);bottom:18px;width:min(560px,calc(100% - 32px));border:1px solid rgba(210,255,0,.45);border-radius:24px;padding:7px 8px}
+    .app-modal{align-items:center;padding:20px}
+    .app-box{border-radius:22px}
+  }
+</style>
+<nav class="app-nav" id="appNav" aria-label="Menu do painel">
+  <button class="app-tab on" type="button" data-app-tab="role"><span class="app-ico">🎉</span>Rolês</button>
+  <button class="app-tab" type="button" data-app-tab="missoes"><span class="app-ico">🏆</span>Missões</button>
+  <button class="app-tab" type="button" data-app-tab="resgatar"><span class="app-badge" id="appCoinBadge">0</span><span class="app-ico">🪙</span>Resgatar</button>
+  <button class="app-tab" type="button" data-app-tab="ranking"><span class="app-ico">🥇</span>Ranking</button>
+  <button class="app-tab" type="button" data-app-tab="roteiro"><span class="app-ico">📌</span>Roteiro</button>
+</nav>
+<div class="app-modal" id="resgatarModal" role="dialog" aria-modal="true" aria-labelledby="resgatarTitle" aria-hidden="true">
+  <section class="app-box">
+    <button class="app-close loc-close" type="button" data-app-close aria-label="Fechar resgatar">×</button>
+    <h2 id="resgatarTitle">🪙 Resgatar</h2>
+    <div class="app-wallet"><span class="coin">🪙</span><div><b id="resgatarSaldo">0</b><span>moedas guardadas</span></div></div>
+    <p>Os parceiros estão chegando. Suas moedas ficam guardadas neste aparelho.</p>
+    <p>Tem um comércio e quer receber quem vem pros rolês?</p>
+    <a class="app-cta" href="https://wa.me/5548996029392?text=Quero%20ser%20parceiro%20do%20MJM%20Eventos%20e%20oferecer%20benef%C3%ADcio%20pra%20quem%20junta%20moedas%20nas%20miss%C3%B5es." target="_blank" rel="noopener">Quero ser parceiro</a>
+  </section>
+</div>
+<div class="app-modal" id="rankingModal" role="dialog" aria-modal="true" aria-labelledby="rankingTitle" aria-hidden="true">
+  <section class="app-box">
+    <button class="app-close loc-close" type="button" data-app-close aria-label="Fechar ranking">×</button>
+    <h2 id="rankingTitle">🥇 Ranking</h2>
+    <div class="app-level"><span class="medal" id="rankingMedal">⭐</span><div><b id="rankingNivel">Novato do rolê</b><span id="rankingDetalhe">Faça check-in num evento pra começar.</span></div></div>
+    <div class="missions-medals" id="rankingMedals"></div>
+    <p>Ranking da cidade em breve. Por enquanto, suas medalhas e moedas ficam neste aparelho.</p>
+  </section>
+</div>
+<script>
+(function(){
+  'use strict';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-app-tab]'));
+  function setActive(name){
+    tabs.forEach(function(tab){ tab.classList.toggle('on', tab.getAttribute('data-app-tab') === name); });
+  }
+  function dados(){
+    try{
+      var d = JSON.parse(localStorage.getItem('mjm-missoes-v1') || '{}');
+      if(!Array.isArray(d.checkins)) d.checkins = [];
+      if(!Array.isArray(d.bonus)) d.bonus = [];
+      return d;
+    }catch(e){ return { checkins:[], bonus:[] }; }
+  }
+  function saldo(d){
+    var total = d.bonus.length * 50;
+    d.checkins.forEach(function(c){ total += Number(c.pontos) || 0; });
+    return total;
+  }
+  function renderApp(){
+    var d = dados(), total = saldo(d);
+    var badge = document.getElementById('appCoinBadge');
+    if(badge) badge.textContent = total > 999 ? '999+' : String(total);
+    var saldoEl = document.getElementById('resgatarSaldo');
+    if(saldoEl) saldoEl.textContent = String(total);
+    var gratis = 0, cidades = {}, alguma = false, completo = false, por = {};
+    d.checkins.forEach(function(c){
+      cidades[c.cidade] = true;
+      if((c.categorias || []).indexOf('gratis') !== -1) gratis++;
+      var k = c.edicao + '|' + c.cidade;
+      if(!por[k]) por[k] = {};
+      (c.categorias || []).forEach(function(cat){ por[k][cat] = true; alguma = true; });
+    });
+    Object.keys(por).forEach(function(k){ var f = por[k]; if(f.gratis && f.familia && f['praia-feira']) completo = true; });
+    var medals = [
+      { ico:'⭐', titulo:'Primeira missão', on:alguma },
+      { ico:'🏆', titulo:'Fim de semana completo', on:completo },
+      { ico:'🆓', titulo:'Caçador de rolê grátis', on:gratis >= 3 },
+      { ico:'🧭', titulo:'Explorador', on:Object.keys(cidades).length >= 2 }
+    ];
+    var nivel = total >= 300 ? ['👑','Lenda do fim de semana'] : total >= 150 ? ['🥇','Caçador de rolê'] : total >= 50 ? ['🧭','Explorador'] : ['⭐','Novato do rolê'];
+    var medalEl = document.getElementById('rankingMedal');
+    var nivelEl = document.getElementById('rankingNivel');
+    var detalheEl = document.getElementById('rankingDetalhe');
+    var medalsEl = document.getElementById('rankingMedals');
+    if(medalEl) medalEl.textContent = nivel[0];
+    if(nivelEl) nivelEl.textContent = nivel[1];
+    if(detalheEl) detalheEl.textContent = '🪙 ' + total + ' moedas · ' + d.checkins.length + (d.checkins.length === 1 ? ' check-in' : ' check-ins') + ' neste aparelho.';
+    if(medalsEl) medalsEl.innerHTML = medals.map(function(m){
+      return '<span class="' + (m.on ? 'on' : '') + '">' + m.ico + ' ' + m.titulo + (m.on ? ' ✓' : '') + '</span>';
+    }).join('');
+  }
+  function abrirModal(id, tab){
+    renderApp();
+    var modal = document.getElementById(id);
+    if(!modal) return;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    setActive(tab);
+    var close = modal.querySelector('[data-app-close]');
+    if(close) close.focus();
+  }
+  function fecharModal(modal){
+    if(!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    setActive('role');
+  }
+  function alvoRole(){
+    var picks = document.getElementById('cityPicks');
+    if(picks && !picks.classList.contains('hidden') && picks.offsetParent !== null) return picks;
+    return document.getElementById('destaques') || document.getElementById('agendaCidade') || document.body;
+  }
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var name = tab.getAttribute('data-app-tab');
+      renderApp();
+      if(name === 'role'){
+        setActive('role');
+        alvoRole().scrollIntoView({ behavior:'smooth', block:'start' });
+      }else if(name === 'missoes'){
+        setActive('missoes');
+        var mini = document.getElementById('missionsMini');
+        if(mini) mini.click();
+      }else if(name === 'resgatar'){
+        abrirModal('resgatarModal','resgatar');
+      }else if(name === 'ranking'){
+        abrirModal('rankingModal','ranking');
+      }else if(name === 'roteiro'){
+        setActive('roteiro');
+        var plan = document.getElementById('planMini');
+        if(plan) plan.click();
+      }
+    });
+  });
+  document.querySelectorAll('.app-modal').forEach(function(modal){
+    modal.addEventListener('click', function(ev){
+      if(ev.target === modal || (ev.target.closest && ev.target.closest('[data-app-close]'))) fecharModal(modal);
+    });
+  });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Escape') return;
+    document.querySelectorAll('.app-modal.open').forEach(fecharModal);
+  });
+  function syncActive(){
+    renderApp();
+    if(document.querySelector('#resgatarModal.open')) setActive('resgatar');
+    else if(document.querySelector('#rankingModal.open')) setActive('ranking');
+    else if(document.querySelector('#missionsModal.open')) setActive('missoes');
+    else if(document.querySelector('#planModal.open')) setActive('roteiro');
+    else setActive('role');
+  }
+  ['missionsModal','planModal','resgatarModal','rankingModal'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) new MutationObserver(syncActive).observe(el, { attributes:true, attributeFilter:['class'] });
+  });
+  window.addEventListener('storage', renderApp);
+  setInterval(renderApp, 3000);
+  renderApp();
+})();
+</script>
+<!-- FIM MENU APP -->
 
 </body>
 </html>
