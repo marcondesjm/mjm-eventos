@@ -5353,8 +5353,11 @@ html[data-theme="dark"]{color-scheme:dark}
       if(!data || typeof data !== 'object') data = {};
       if(!Array.isArray(data.checkins)) data.checkins = [];
       if(!Array.isArray(data.bonus)) data.bonus = [];
+      if(!Array.isArray(data.bonusLog)) data.bonusLog = [];
+      if(!data.extras || typeof data.extras !== 'object') data.extras = {};
+      if(!Array.isArray(data.indicacoes)) data.indicacoes = [];
       return data;
-    }catch(e){ return { checkins:[], bonus:[] }; }
+    }catch(e){ return { checkins:[], bonus:[], bonusLog:[], extras:{}, indicacoes:[] }; }
   }
   function save(data){ try{ localStorage.setItem(CHAVE, JSON.stringify(data)); }catch(e){} }
   var state = load();
@@ -5385,6 +5388,7 @@ html[data-theme="dark"]{color-scheme:dark}
     var total = 0;
     state.checkins.forEach(function(c){ total += Number(c.pontos) || 0; });
     total += state.bonus.length * 50;
+    Object.keys(state.extras || {}).forEach(function(k){ total += Number(state.extras[k] && state.extras[k].valor) || 0; });
     return total;
   }
   function medalhas(){
@@ -5551,7 +5555,7 @@ html[data-theme="dark"]{color-scheme:dark}
     var desc = texto(base, 'p') || texto(el, 'p');
     var tags = texto(base, '.tagrow') + ' ' + texto(el, '.tagrow');
     var gratis = base.getAttribute && base.getAttribute('data-free') === '1';
-    if(!gratis && /grátis|gratis/i.test(tags + ' ' + texto(base, '.price'))) gratis = true;
+    if(!gratis && (/grátis|gratis/i.test(tags + ' ' + texto(base, '.price')) || /\bGRÁTIS\b/.test(base.textContent || ''))) gratis = true;
     var info = { el:el, cidade:cidade, titulo:titulo, dias:dias, meta:meta, desc:desc, tags:tags, gratis:gratis };
     info.categorias = categorias(info);
     info.pontos = gratis ? 50 : 100;
@@ -5626,6 +5630,7 @@ html[data-theme="dark"]{color-scheme:dark}
   }
   function registrar(info, dia){
     if(jaFez(info, dia)) return false;
+    var primeiroCheckin = state.checkins.length === 0;
     state.checkins.push({
       edicao: EDICAO.id,
       cidade: info.cidade,
@@ -5640,18 +5645,32 @@ html[data-theme="dark"]{color-scheme:dark}
     var ganhouBonus = false;
     if(progresso(info.cidade) >= 3 && state.bonus.indexOf(bonusKey) === -1){
       state.bonus.push(bonusKey);
+      state.bonusLog.push({ chave:bonusKey, valor:50, motivo:'Fechou 3/3 missões', feitoEm:new Date().toISOString() });
       ganhouBonus = true;
+    }
+    var ganhouPrimeiro = false;
+    if(primeiroCheckin && !state.extras.primeiroCheckin){
+      state.extras.primeiroCheckin = { valor:50, motivo:'Bônus do 1º check-in', feitoEm:new Date().toISOString() };
+      ganhouPrimeiro = true;
     }
     save(state);
     scan();
     if(typeof window.showToast === 'function'){
       window.showToast('🪙', 'Check-in feito: +' + info.pontos + ' moedas',
-        ganhouBonus ? 'Missões completas nesta cidade. Bônus de 50 moedas liberado.' : 'Progresso: ' + progresso(info.cidade) + '/3 missões nesta cidade.',
+        ganhouPrimeiro ? 'Bônus de 50 moedas do primeiro check-in liberado.' : (ganhouBonus ? 'Missões completas nesta cidade. Bônus de 50 moedas liberado.' : 'Progresso: ' + progresso(info.cidade) + '/3 missões nesta cidade.'),
         5200, false);
     }
     return true;
   }
+  function bonusCompartilhar(){
+    if(state.extras.compartilhar) return false;
+    state.extras.compartilhar = { valor:30, motivo:'Compartilhou a conquista', feitoEm:new Date().toISOString() };
+    save(state); render();
+    if(typeof window.showToast === 'function') window.showToast('🪙','+30 moedas','Bônus único por compartilhar a conquista.',4200,false);
+    return true;
+  }
   document.addEventListener('click', function(ev){
+    if(ev.target.closest && ev.target.closest('#missionsShare, .v2-share')) bonusCompartilhar();
     var btn = ev.target.closest ? ev.target.closest('.btn-eu-fui') : null;
     if(btn && !btn.disabled){
       var el = btn.closest('.card, .pick');
@@ -5673,6 +5692,7 @@ html[data-theme="dark"]{color-scheme:dark}
   var close = document.getElementById('missionsClose');
   function abrir(){
     if(!modal) return;
+    if(!state.extras.conheceu){ state.extras.conheceu = { valor:0, motivo:'Conheceu as missões', feitoEm:new Date().toISOString() }; save(state); }
     render();
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
@@ -5709,7 +5729,51 @@ html[data-theme="dark"]{color-scheme:dark}
   }).observe(document.body, { childList:true, subtree:true });
   scan();
   setInterval(scan, 30000);
-  window.MJM_MISSOES = { scan:scan, render:render, edicao:EDICAO.id };
+  function eventosCidade(){
+    var cidade = cidadeAtual();
+    var escopo = cidade === 'grande-florianopolis'
+      ? document.querySelectorAll('.day.floripa-block .card[data-days]')
+      : document.querySelectorAll('#cityDays .card[data-days]');
+    var vistos = {}, out = [];
+    escopo.forEach(function(el){
+      var info = infoDoElemento(el);
+      if(!info) return;
+      var k = norm(info.titulo);
+      if(vistos[k]) return;
+      vistos[k] = true;
+      var ativa = ocorrenciaAtiva(info);
+      var distTxt = texto(el, '.dist');
+      var distKm = null;
+      var dm = (distTxt + ' ' + info.meta).match(/([\d.,]+)\s*km/i);
+      if(dm) distKm = parseFloat(dm[1].replace(',','.'));
+      out.push({ titulo:info.titulo, dias:info.dias.slice(), meta:info.meta, tags:info.tags,
+        gratis:!!info.gratis, pontos:info.pontos, categorias:info.categorias.slice(),
+        ativaDia: ativa ? ativa.dia : '', feito: algumCheckin(info), distKm:distKm, distTxt:distTxt });
+    });
+    out.sort(function(a,b){
+      if(a.ativaDia && !b.ativaDia) return -1;
+      if(!a.ativaDia && b.ativaDia) return 1;
+      if(a.distKm !== null && b.distKm !== null) return a.distKm - b.distKm;
+      if(a.distKm !== null) return -1;
+      if(b.distKm !== null) return 1;
+      return 0;
+    });
+    return out;
+  }
+  function checkinPorTitulo(titulo){
+    var cidade = cidadeAtual();
+    var card = cardPorTitulo(titulo, cidade);
+    if(!card) return false;
+    var info = infoDoElemento(card);
+    if(!info) return false;
+    var ativa = ocorrenciaAtiva(info);
+    if(!ativa) return false;
+    return registrar(info, ativa.dia);
+  }
+  window.MJM_MISSOES = { scan:scan, render:render, edicao:EDICAO.id, cidadeAtual:cidadeAtual,
+    cidades:CIDADES, eventosCidade:eventosCidade, checkinPorTitulo:checkinPorTitulo,
+    estado:function(){ return state; }, salvar:function(){ save(state); }, bonusCompartilhar:bonusCompartilhar,
+    pontosTotais:pontosTotais, progresso:progresso, missoesFeitas:missoesFeitas };
 })();
 </script>
 
@@ -5798,6 +5862,7 @@ html[data-theme="dark"]{color-scheme:dark}
   function saldo(d){
     var total = d.bonus.length * 50;
     d.checkins.forEach(function(c){ total += Number(c.pontos) || 0; });
+    Object.keys(d.extras || {}).forEach(function(k){ total += Number(d.extras[k] && d.extras[k].valor) || 0; });
     return total;
   }
   function renderApp(){
@@ -5821,7 +5886,7 @@ html[data-theme="dark"]{color-scheme:dark}
       { ico:'🆓', titulo:'Caçador de rolê grátis', on:gratis >= 3 },
       { ico:'🧭', titulo:'Explorador', on:Object.keys(cidades).length >= 2 }
     ];
-    var nivel = total >= 300 ? ['👑','Lenda do fim de semana'] : total >= 150 ? ['🥇','Caçador de rolê'] : total >= 50 ? ['🧭','Explorador'] : ['⭐','Novato do rolê'];
+    var nivel = total >= 10000 ? ['👑','Lenda do fim de semana'] : total >= 4000 ? ['🥇','Veterano da cidade'] : total >= 1500 ? ['🆓','Caçador de rolê grátis'] : total >= 500 ? ['🧭','Explorador do fim de semana'] : ['⭐','Novato no rolê'];
     var medalEl = document.getElementById('rankingMedal');
     var nivelEl = document.getElementById('rankingNivel');
     var detalheEl = document.getElementById('rankingDetalhe');
@@ -5903,6 +5968,489 @@ html[data-theme="dark"]{color-scheme:dark}
 })();
 </script>
 <!-- FIM MENU APP -->
+
+<!-- APP V2 29/12/2026: carteira, niveis, grade de missoes, check-ins, extrato, convite e indicar comercio. Adaptado de referencia de app de missoes sem copiar marca/textos/moeda/mascote. Coleta futura preserva. -->
+<style>
+  .missions-box{max-width:640px;width:100%}
+  .v2-wallet{background:linear-gradient(135deg,#0B2A6B,#123A8F);border:1px solid rgba(210,255,0,.55);border-radius:20px;padding:16px;margin:12px 0;color:#F4F8FF}
+  .v2-wallet-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .v2-wallet .coin{font-size:42px;line-height:1}
+  .v2-wallet .saldo{font-size:38px;font-weight:900;line-height:1;color:#D2FF00}
+  .v2-wallet .saldo-lab{font-size:13px;color:#C9D8EA;font-weight:800}
+  .v2-wallet-nums{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:#C9D8EA}
+  .v2-wallet-nums b{color:#fff;font-size:17px}
+  .v2-level{margin-top:12px;font-size:13.5px;color:#EAF2FA}
+  .v2-level-bar{height:10px;border-radius:999px;background:rgba(244,248,255,.18);overflow:hidden;margin:7px 0 5px}
+  .v2-level-bar i{display:block;height:100%;background:#D2FF00;border-radius:999px}
+  .v2-subtabs{display:flex;gap:6px;margin:14px 0 4px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px}
+  .v2-subtab{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#C9D8EA;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
+  .v2-subtab.on{background:#D2FF00;color:#041137}
+  .v2-panel{display:none}.v2-panel.on{display:block}
+  .v2-h{color:#fff;margin:18px 0 8px;font-size:17px}
+  .v2-first{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .v2-first li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:11px 13px;color:#EAF2FA;font-size:14.5px}
+  .v2-first li.done{color:#9FB6C9}.v2-first li.done .v2-first-txt{text-decoration:line-through}
+  .v2-first .st{font-size:19px}.v2-first-txt{flex:1;min-width:0}
+  .v2-pill{flex:0 0 auto;background:rgba(210,255,0,.16);border:1px solid rgba(210,255,0,.55);color:#D2FF00;border-radius:999px;padding:5px 9px;font-size:12.5px;font-weight:900;white-space:nowrap}
+  .v2-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .v2-card{text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;color:#F4F8FF;font:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;gap:7px;box-sizing:border-box}
+  .v2-card .ico{font-size:26px;line-height:1}
+  .v2-card b{font-size:15.5px;line-height:1.3;flex:1}
+  .v2-card.done{border-color:rgba(210,255,0,.7)}
+  .v2-card.done .v2-pill{background:#D2FF00;color:#041137}
+  .v2-city-list{display:grid;gap:8px}
+  .v2-city-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:13px;color:#F4F8FF;font:inherit;cursor:pointer;box-sizing:border-box;text-decoration:none}
+  .v2-city-row .ico{font-size:24px}.v2-city-row .tx{flex:1;min-width:0}
+  .v2-city-row b{display:block;font-size:15.5px}.v2-city-row small{color:#B9CCDE;font-size:13px}
+  .v2-city-row .seta{color:#D2FF00;font-weight:900;font-size:19px}
+  .v2-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+  .v2-filter{min-height:42px;border-radius:999px;border:1px solid rgba(244,248,255,.35);background:transparent;color:#EAF2FA;font:inherit;font-weight:800;font-size:13.5px;padding:8px 13px;cursor:pointer}
+  .v2-filter.on{background:#D2FF00;border-color:#D2FF00;color:#041137}
+  .v2-check-list{display:grid;gap:8px}
+  .v2-check-row{display:flex;align-items:center;gap:11px;flex-wrap:wrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:12px 13px;color:#F4F8FF}
+  .v2-check-row .ico{font-size:23px}.v2-check-row .tx{flex:1 1 150px;min-width:150px}
+  .v2-check-row b{display:block;font-size:14.5px;line-height:1.35}
+  .v2-check-row small{color:#B9CCDE;font-size:12.5px;display:block;margin-top:2px;line-height:1.4}
+  .v2-check-row .btn-eu-fui{min-height:42px!important;padding:9px 13px!important;font-size:13.5px}
+  .v2-more{width:100%;min-height:48px;margin-top:10px;border-radius:999px;border:1px solid rgba(210,255,0,.6);background:transparent;color:#D2FF00;font:inherit;font-weight:900;cursor:pointer}
+  .v2-extrato-mes{color:#D2FF00;font-weight:900;font-size:13px;letter-spacing:.04em;margin:16px 0 7px;text-transform:uppercase}
+  .v2-extrato-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.1);color:#EAF2FA;font-size:14px}
+  .v2-extrato-row .tx{flex:1;min-width:0}.v2-extrato-row small{display:block;color:#9FB6C9;margin-top:2px}
+  .v2-extrato-row .val{color:#D2FF00;font-weight:900;white-space:nowrap}
+  .v2-empty{color:#B9CCDE;font-size:14px;line-height:1.55;background:rgba(255,255,255,.06);border:1px dashed rgba(244,248,255,.3);border-radius:16px;padding:14px}
+  .v2-sheet{z-index:97}
+  .v2-code{font-size:26px;font-weight:900;letter-spacing:.14em;color:#D2FF00;background:rgba(210,255,0,.1);border:1px dashed rgba(210,255,0,.6);border-radius:16px;padding:15px;text-align:center;margin:14px 0;word-break:break-all}
+  .v2-steps{display:grid;gap:9px;margin:14px 0}
+  .v2-steps div{display:flex;gap:11px;align-items:flex-start;color:#EAF2FA;font-size:14.5px;line-height:1.5}
+  .v2-steps .n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#D2FF00;color:#041137;font-weight:900;display:grid;place-items:center}
+  .v2-btn{display:flex;align-items:center;justify-content:center;min-height:50px;width:100%;border-radius:999px;border:0;background:#D2FF00;color:#041137;font:inherit;font-weight:900;padding:12px 18px;margin-top:10px;cursor:pointer;box-sizing:border-box;text-decoration:none;text-align:center}
+  .v2-btn.whats{background:#25D366}
+  .v2-btn.ghost{background:transparent;border:1px solid rgba(210,255,0,.65);color:#D2FF00}
+  .v2-form{display:grid;gap:10px;margin-top:12px}
+  .v2-form label{font-size:13px;font-weight:800;color:#C9D8EA;display:grid;gap:5px}
+  .v2-form input{min-height:48px;border-radius:14px;border:1px solid rgba(244,248,255,.35);background:rgba(4,17,55,.55);color:#fff;font:inherit;font-size:15px;padding:10px 13px;box-sizing:border-box;width:100%}
+  .v2-levels{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}
+  .v2-levels li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px 13px;color:#B9CCDE;font-size:14px}
+  .v2-levels li.on{border-color:rgba(210,255,0,.7);color:#fff;font-weight:800}
+  @media(max-width:420px){.v2-grid{grid-template-columns:1fr 1fr}.v2-card{min-height:108px;padding:12px}.v2-wallet .saldo{font-size:32px}}
+</style>
+<div class="app-modal v2-sheet" id="v2DetailModal" role="dialog" aria-modal="true" aria-labelledby="v2DetailTitle" aria-hidden="true">
+  <section class="app-box">
+    <button class="app-close" type="button" data-v2-close aria-label="Fechar detalhe">×</button>
+    <span class="v2-pill" id="v2DetailValue">+50 🪙</span>
+    <h2 id="v2DetailTitle" style="margin-top:12px">Missão</h2>
+    <p id="v2DetailText"></p>
+    <div id="v2DetailBody"></div>
+  </section>
+</div>
+<div class="app-modal v2-sheet" id="v2InviteModal" role="dialog" aria-modal="true" aria-labelledby="v2InviteTitle" aria-hidden="true">
+  <section class="app-box">
+    <button class="app-close" type="button" data-v2-close aria-label="Fechar convite">×</button>
+    <h2 id="v2InviteTitle">👥 Convidar amigos</h2>
+    <p>Seu código de convite fica salvo neste aparelho:</p>
+    <div class="v2-code" id="v2InviteCode">MJM-0000</div>
+    <div class="v2-steps">
+      <div><span class="n">1</span><span>Compartilhe o link com seu código.</span></div>
+      <div><span class="n">2</span><span>Seu amigo abre o painel e monta o fim de semana.</span></div>
+      <div><span class="n">3</span><span>Moedas de indicação entram quando houver cadastro e validação. Por enquanto, vale o bônus único de compartilhar.</span></div>
+    </div>
+    <button class="v2-btn" type="button" id="v2CopyCode">Copiar código</button>
+    <a class="v2-btn whats v2-share" id="v2InviteWhats" href="#" target="_blank" rel="noopener">💬 Convidar no WhatsApp</a>
+  </section>
+</div>
+<div class="app-modal v2-sheet" id="v2ShopModal" role="dialog" aria-modal="true" aria-labelledby="v2ShopTitle" aria-hidden="true">
+  <section class="app-box">
+    <button class="app-close" type="button" data-v2-close aria-label="Fechar indicar comércio">×</button>
+    <h2 id="v2ShopTitle">🏪 Indicar um comércio</h2>
+    <p id="v2ShopCount">Você ainda não indicou comércio por aqui.</p>
+    <form class="v2-form" id="v2ShopForm">
+      <label>Nome da loja *<input id="v2ShopName" required maxlength="80" placeholder="Ex.: Café da Praça"></label>
+      <label>Responsável (opcional)<input id="v2ShopOwner" maxlength="80" placeholder="Nome de quem cuida"></label>
+      <label>WhatsApp da loja (opcional)<input id="v2ShopWhats" maxlength="25" inputmode="tel" placeholder="(48) 99999-9999"></label>
+      <label>Instagram (opcional)<input id="v2ShopInsta" maxlength="60" placeholder="@loja"></label>
+      <button class="v2-btn whats" type="submit" data-v2-shop-action="contato">Solicitar contato da MJM</button>
+      <button class="v2-btn ghost" type="submit" data-v2-shop-action="loja">Enviar para a loja</button>
+    </form>
+    <p style="font-size:13px">Sem promessa de moedas até a parceria fechar. A indicação fica registrada só neste aparelho.</p>
+  </section>
+</div>
+<script>
+(function(){
+  'use strict';
+  var API = window.MJM_MISSOES;
+  if(!API) return;
+  var NIVEIS = [
+    { nome:'Novato no rolê', ico:'⭐', min:0 },
+    { nome:'Explorador do fim de semana', ico:'🧭', min:500 },
+    { nome:'Caçador de rolê grátis', ico:'🆓', min:1500 },
+    { nome:'Veterano da cidade', ico:'🥇', min:4000 },
+    { nome:'Lenda do fim de semana', ico:'👑', min:10000 }
+  ];
+  var PRAIAS = { 'grande-florianopolis':'florianopolis', 'rio':'rio', 'salvador':'salvador', 'recife':'recife', 'fortaleza':'fortaleza', 'sao-paulo':'litoral-paulista', 'curitiba':'litoral-paranaense' };
+  var DIAS = { sex:'Sex', sab:'Sáb', dom:'Dom' };
+  var checkLimit = 8, checkFilter = 'todos';
+  function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmt(n){ return Number(n||0).toLocaleString('pt-BR'); }
+  function estado(){ return API.estado(); }
+  function totalGanho(){ return API.pontosTotais(); }
+  function nivelAtual(total){
+    var atual = NIVEIS[0], idx = 0;
+    NIVEIS.forEach(function(n,i){ if(total >= n.min){ atual = n; idx = i; } });
+    var prox = NIVEIS[idx+1] || null;
+    var pct = prox ? Math.min(100, Math.round((total - atual.min) / (prox.min - atual.min) * 100)) : 100;
+    return { atual:atual, idx:idx, prox:prox, pct:pct, falta: prox ? prox.min - total : 0 };
+  }
+  function codigoConvite(){
+    var st = estado();
+    if(!st.convite){
+      var letras = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', cod = '';
+      for(var i=0;i<6;i++) cod += letras[Math.floor(Math.random()*letras.length)];
+      st.convite = 'MJM-' + cod;
+      API.salvar();
+    }
+    return st.convite;
+  }
+  function roteiroCount(){
+    try{ var r = JSON.parse(localStorage.getItem('mjm-roteiro') || '[]'); return Array.isArray(r) ? r.length : 0; }catch(e){ return 0; }
+  }
+  function fecharMissoes(){
+    var m = document.getElementById('missionsModal');
+    if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); }
+  }
+  function irParaAgenda(){
+    fecharMissoes();
+    var alvo = document.getElementById('cityPicks');
+    if(!alvo || alvo.classList.contains('hidden') || alvo.offsetParent === null) alvo = document.getElementById('destaques') || document.getElementById('agendaCidade');
+    if(alvo) alvo.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  function clicarFiltroGratis(){
+    fecharMissoes();
+    var cidade = API.cidadeAtual();
+    var sel = cidade === 'grande-florianopolis' ? '[data-filter="free"]' : '[data-cfilter="free"]';
+    var chip = document.querySelector(sel);
+    if(chip) chip.click();
+    setTimeout(irParaAgenda, 80);
+  }
+  function abrirSheet(id){
+    var m = document.getElementById(id);
+    if(!m) return;
+    m.classList.add('open'); m.setAttribute('aria-hidden','false');
+    var c = m.querySelector('[data-v2-close]'); if(c) c.focus();
+  }
+  function fecharSheet(m){ if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); } }
+
+  /* ---------- estrutura dentro do popup de missoes ---------- */
+  var box = document.querySelector('#missionsModal .missions-box');
+  if(!box) return;
+  var cityEl = document.getElementById('missionsCity');
+  var scoreEl = box.querySelector('.missions-score');
+  var progressEl = box.querySelector('.missions-progress');
+  var listEl = document.getElementById('missionsList');
+  var shareEl = document.getElementById('missionsShare');
+  var noteEl = box.querySelector('.missions-note');
+  var medalsTitle = null;
+  box.querySelectorAll('h3').forEach(function(h){ if(/Medalhas/.test(h.textContent)) medalsTitle = h; });
+  var medalsEl = document.getElementById('missionsMedals');
+  if(scoreEl) scoreEl.style.display = 'none';
+  if(progressEl) progressEl.style.display = 'none';
+  if(listEl) listEl.style.display = 'none';
+
+  var wrap = document.createElement('div');
+  wrap.id = 'v2Wrap';
+  wrap.innerHTML =
+    '<div class="v2-wallet" id="v2Wallet"></div>' +
+    '<div class="v2-subtabs" role="tablist" aria-label="Missões, check-ins e extrato">' +
+      '<button class="v2-subtab on" type="button" data-v2-tab="missoes">Missões</button>' +
+      '<button class="v2-subtab" type="button" data-v2-tab="checkins">Check-ins</button>' +
+      '<button class="v2-subtab" type="button" data-v2-tab="extrato">Extrato</button>' +
+    '</div>' +
+    '<div class="v2-panel on" id="v2PanelMissoes">' +
+      '<h3 class="v2-h">Suas primeiras moedas</h3><ul class="v2-first" id="v2First"></ul>' +
+      '<h3 class="v2-h">Missões · ganhe moedas agora</h3><div class="v2-grid" id="v2Grid"></div>' +
+      '<h3 class="v2-h">Na cidade</h3><div class="v2-city-list" id="v2NaCidade"></div>' +
+    '</div>' +
+    '<div class="v2-panel" id="v2PanelCheckins"><div id="v2Checkins"></div></div>' +
+    '<div class="v2-panel" id="v2PanelExtrato"><div id="v2Extrato"></div></div>';
+  if(cityEl && cityEl.nextSibling) box.insertBefore(wrap, cityEl.nextSibling); else box.appendChild(wrap);
+  var panelMissoes = document.getElementById('v2PanelMissoes');
+  if(medalsTitle) panelMissoes.appendChild(medalsTitle);
+  if(medalsEl) panelMissoes.appendChild(medalsEl);
+  if(shareEl) panelMissoes.appendChild(shareEl);
+  if(noteEl) panelMissoes.appendChild(noteEl);
+
+  box.querySelectorAll('[data-v2-tab]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      box.querySelectorAll('[data-v2-tab]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+      var nome = btn.getAttribute('data-v2-tab');
+      document.getElementById('v2PanelMissoes').classList.toggle('on', nome === 'missoes');
+      document.getElementById('v2PanelCheckins').classList.toggle('on', nome === 'checkins');
+      document.getElementById('v2PanelExtrato').classList.toggle('on', nome === 'extrato');
+      renderV2();
+    });
+  });
+
+  function walletHTML(){
+    var total = totalGanho(), nv = nivelAtual(total);
+    var cidade = API.cidadeAtual(), prog = API.progresso(cidade);
+    return '<div class="v2-wallet-top"><span class="coin">🪙</span><div><div class="saldo">' + fmt(total) + '</div><div class="saldo-lab">moedas guardadas</div></div></div>' +
+      '<div class="v2-wallet-nums"><span>Ganhos no total<br><b>' + fmt(total) + '</b></span><span>Usados em cupons<br><b>0</b></span><span>Missões nesta cidade<br><b>' + prog + '/3</b></span></div>' +
+      '<div class="v2-level">' + nv.atual.ico + ' <b>' + esc(nv.atual.nome) + '</b> · Nível ' + (nv.idx+1) + ' de 5' +
+      '<div class="v2-level-bar"><i style="width:' + nv.pct + '%"></i></div>' +
+      (nv.prox ? 'Faltam ' + fmt(nv.falta) + ' moedas para ' + esc(nv.prox.nome) + '.' : 'Nível máximo alcançado.') +
+      ' Resgatar não derruba seu nível.</div>';
+  }
+  function primeirasHTML(){
+    var st = estado();
+    var itens = [
+      { done: !!(st.extras && st.extras.conheceu), txt:'Conhecer as missões do painel', valor:'' },
+      { done: !!(st.extras && st.extras.primeiroCheckin), txt:'Fazer seu 1º check-in “Eu fui”', valor:'+50 🪙' },
+      { done: !!(st.extras && st.extras.compartilhar), txt:'Compartilhar a conquista', valor:'+30 🪙' }
+    ];
+    return itens.map(function(i){
+      return '<li class="' + (i.done ? 'done' : '') + '"><span class="st">' + (i.done ? '✅' : '⭕') + '</span><span class="v2-first-txt">' + esc(i.txt) + '</span>' + (i.valor ? '<span class="v2-pill">' + i.valor + '</span>' : '') + '</li>';
+    }).join('');
+  }
+  function gradeHTML(){
+    var cidade = API.cidadeAtual(), feitos = API.missoesFeitas(cidade), st = estado();
+    var cards = [
+      { id:'gratis', ico:'🆓', titulo:'Rolê grátis', valor:'+50 🪙', done:!!feitos.gratis },
+      { id:'pago', ico:'🎟️', titulo:'Rolê pago', valor:'+100 🪙', done: st.checkins.some(function(c){ return c.edicao === API.edicao && c.cidade === cidade && !c.gratis; }) },
+      { id:'fechar', ico:'🏆', titulo:'Fechar 3/3 missões', valor:'+50 🪙', done: API.progresso(cidade) >= 3 },
+      { id:'perto', ico:'📍', titulo:'Check-in perto de você', valor:'até +100 🪙', done:false },
+      { id:'amigo', ico:'👥', titulo:'Indicar um amigo', valor:'+30 🪙', done: !!(st.extras && st.extras.compartilhar) },
+      { id:'comercio', ico:'🏪', titulo:'Indicar um comércio', valor:'parceria', done: (st.indicacoes || []).length > 0 }
+    ];
+    return cards.map(function(c){
+      return '<button class="v2-card' + (c.done ? ' done' : '') + '" type="button" data-v2-missao="' + c.id + '"><span class="ico">' + (c.done ? '✅' : c.ico) + '</span><b>' + esc(c.titulo) + '</b><span class="v2-pill">' + esc(c.valor) + '</span></button>';
+    }).join('');
+  }
+  function naCidadeHTML(){
+    var cidade = API.cidadeAtual(), eventos = API.eventosCidade();
+    var gratis = eventos.filter(function(e){ return e.gratis; }).length;
+    var totalCidade = eventos.length;
+    var chips = document.getElementById('heroChips');
+    if(chips){
+      var cm = chips.innerText.match(/(\d+)\s*rolês/); if(cm) totalCidade = Number(cm[1]);
+      var gm = chips.innerText.match(/(\d+)\s*grátis/); if(gm) gratis = Number(gm[1]);
+    }
+    var rows = [
+       '<button class="v2-city-row" type="button" data-v2-cidade="eventos"><span class="ico">🎉</span><span class="tx"><b>Eventos do fim de semana</b><small>' + totalCidade + ' rolês nesta edição</small></span><span class="seta">›</span></button>',
+      '<button class="v2-city-row" type="button" data-v2-cidade="gratis"><span class="ico">🆓</span><span class="tx"><b>Grátis</b><small>' + gratis + ' rolês sem pagar entrada</small></span><span class="seta">›</span></button>'
+    ];
+    if(PRAIAS[cidade]) rows.push('<a class="v2-city-row" href="/praias.html?cidade=' + PRAIAS[cidade] + '"><span class="ico">🏖️</span><span class="tx"><b>Praias</b><small>Condição do mar e eventos do verão</small></span><span class="seta">›</span></a>');
+    rows.push('<button class="v2-city-row" type="button" data-v2-cidade="roteiro"><span class="ico">📌</span><span class="tx"><b>Meu roteiro</b><small>' + roteiroCount() + (roteiroCount() === 1 ? ' evento salvo' : ' eventos salvos') + '</small></span><span class="seta">›</span></button>');
+    return rows.join('');
+  }
+  function extratoHTML(){
+    var st = estado(), itens = [];
+    st.checkins.forEach(function(c){
+      itens.push({ valor:Number(c.pontos)||0, motivo:'Check-in · ' + (c.titulo || 'evento'), data:c.feitoEm || '' });
+    });
+    var bonusComData = {};
+    (st.bonusLog || []).forEach(function(b){
+      bonusComData[b.chave] = true;
+      itens.push({ valor:Number(b.valor)||50, motivo:b.motivo || 'Bônus de missões', data:b.feitoEm || '' });
+    });
+    var bonusAntigo = (st.bonus || []).filter(function(k){ return !bonusComData[k]; }).length * 50;
+    Object.keys(st.extras || {}).forEach(function(k){
+      var e = st.extras[k];
+      if(e && Number(e.valor) > 0) itens.push({ valor:Number(e.valor), motivo:e.motivo || 'Bônus', data:e.feitoEm || '' });
+    });
+    if(bonusAntigo > 0) itens.push({ valor:bonusAntigo, motivo:'Saldo anterior de bônus', data:'' });
+    if(!itens.length) return '<div class="v2-empty">Nenhuma moeda ainda. Faça check-in num rolê com o botão “Eu fui” durante o evento.</div>';
+    itens.sort(function(a,b){ return String(b.data).localeCompare(String(a.data)); });
+    var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    var html = '', mesAtual = null;
+    itens.forEach(function(i){
+      var d = i.data ? new Date(i.data) : null;
+      var mes = d && !isNaN(d) ? meses[d.getMonth()] + ' ' + d.getFullYear() : 'saldo anterior';
+      if(mes !== mesAtual){ mesAtual = mes; html += '<div class="v2-extrato-mes">' + esc(mes) + '</div>'; }
+      var quando = d && !isNaN(d) ? d.toLocaleDateString('pt-BR') + ' · ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : 'sem data registrada';
+      html += '<div class="v2-extrato-row"><span>🪙</span><span class="tx">' + esc(i.motivo) + '<small>' + esc(quando) + '</small></span><span class="val">+' + fmt(i.valor) + ' 🪙</span></div>';
+    });
+    return html;
+  }
+  function checkinsHTML(){
+    var eventos = API.eventosCidade();
+    var filtros = [
+      { id:'todos', rotulo:'🎉 Todos' }, { id:'gratis', rotulo:'🆓 Grátis' },
+      { id:'familia', rotulo:'👨‍👩‍👧 Família' }, { id:'praia-feira', rotulo:'🏖️ Praia/Feira' }
+    ];
+    var html = '<div class="v2-filters">' + filtros.map(function(f){
+      return '<button class="v2-filter' + (checkFilter === f.id ? ' on' : '') + '" type="button" data-v2-filter="' + f.id + '">' + f.rotulo + '</button>';
+    }).join('') + '</div>';
+    var lista = eventos.filter(function(e){ return checkFilter === 'todos' || e.categorias.indexOf(checkFilter) !== -1; });
+    var feitos = eventos.filter(function(e){ return e.feito; }).length;
+    html += '<p style="color:#C9D8EA;font-size:13.5px;margin:0 0 10px">Você já fez ' + feitos + (feitos === 1 ? ' check-in' : ' check-ins') + ' nesta cidade. O botão “Eu fui” libera na hora do rolê.</p>';
+    if(!lista.length) return html + '<div class="v2-empty">Nenhum rolê neste filtro nesta cidade.</div>';
+    html += '<div class="v2-check-list">' + lista.slice(0, checkLimit).map(function(e){
+      var dias = e.dias.map(function(d){ return DIAS[d] || d; }).join(' + ');
+      var sub = [dias, e.meta, e.distTxt].filter(Boolean).join(' · ');
+      var acao = e.feito
+        ? '<button class="btn-eu-fui done" type="button" disabled>✓ Eu fui</button>'
+        : (e.ativaDia ? '<button class="btn-eu-fui" type="button" data-v2-checkin="' + esc(e.titulo) + '">🏆 Eu fui</button>' : '<span class="v2-pill">' + esc(dias) + '</span>');
+      return '<div class="v2-check-row"><span class="ico">' + (e.gratis ? '🆓' : '🎟️') + '</span><span class="tx"><b>' + esc(e.titulo) + '</b><small>' + esc(sub) + '</small></span><span class="v2-pill">+' + e.pontos + ' 🪙</span>' + acao + '</div>';
+    }).join('') + '</div>';
+    if(lista.length > checkLimit) html += '<button class="v2-more" type="button" id="v2CheckMore">Mostrar mais (' + (lista.length - checkLimit) + ' restantes)</button>';
+    return html;
+  }
+  function renderV2(){
+    var w = document.getElementById('v2Wallet'); if(w) w.innerHTML = walletHTML();
+    var f = document.getElementById('v2First'); if(f) f.innerHTML = primeirasHTML();
+    var g = document.getElementById('v2Grid'); if(g) g.innerHTML = gradeHTML();
+    var n = document.getElementById('v2NaCidade'); if(n) n.innerHTML = naCidadeHTML();
+    var c = document.getElementById('v2Checkins'); if(c) c.innerHTML = checkinsHTML();
+    var e = document.getElementById('v2Extrato'); if(e) e.innerHTML = extratoHTML();
+    renderResgatarRanking();
+  }
+
+  /* ---------- detalhe da missao ---------- */
+  var DETALHES = {
+    gratis:{ valor:'+50 🪙', titulo:'🆓 Rolê grátis', texto:'Escolha um evento gratuito desta edição e, durante o rolê, toque em “Eu fui” no card. Você ganha 50 moedas e avança nas missões da cidade.', cta:'Ver rolês grátis', acao:'gratis' },
+    pago:{ valor:'+100 🪙', titulo:'🎟️ Rolê pago', texto:'Show, festa ou espetáculo com ingresso também vale. Durante o evento, toque em “Eu fui” no card e ganhe 100 moedas.', cta:'Ver a agenda', acao:'agenda' },
+    fechar:{ valor:'+50 🪙', titulo:'🏆 Fechar 3/3 missões', texto:'Complete um rolê grátis, um em família e um de praia ou feira na mesma cidade e edição. Ao fechar as três, entram 50 moedas de bônus, uma vez por cidade e edição.', cta:'Ver a agenda', acao:'agenda' },
+    perto:{ valor:'até +100 🪙', titulo:'📍 Check-in perto de você', texto:'Veja os rolês da cidade na aba Check-ins, ordenados com os que estão acontecendo primeiro. O botão “Eu fui” libera de 30 minutos antes até 2 horas depois do fim do evento.', cta:'Abrir check-ins', acao:'checkins' },
+    amigo:{ valor:'+30 🪙', titulo:'👥 Indicar um amigo', texto:'Compartilhe seu código de convite. O bônus único de compartilhar é de 30 moedas; moedas de indicação por amigo entram quando houver cadastro e validação.', cta:'Convidar amigos', acao:'convite' },
+    comercio:{ valor:'parceria', titulo:'🏪 Indicar um comércio', texto:'Indique uma loja do seu bairro para virar parceira do painel. Sem promessa de moedas até a parceria fechar; quando fechar, a MJM combina o benefício com a loja.', cta:'Indicar comércio', acao:'comercio' }
+  };
+  function abrirDetalhe(id){
+    var d = DETALHES[id]; if(!d) return;
+    document.getElementById('v2DetailValue').textContent = d.valor;
+    document.getElementById('v2DetailTitle').textContent = d.titulo;
+    document.getElementById('v2DetailText').textContent = d.texto;
+    document.getElementById('v2DetailBody').innerHTML = '<button class="v2-btn" type="button" data-v2-acao="' + d.acao + '">' + esc(d.cta) + '</button>';
+    abrirSheet('v2DetailModal');
+  }
+
+  /* ---------- convite e comercio ---------- */
+  function renderConvite(){
+    var cod = codigoConvite();
+    var el = document.getElementById('v2InviteCode'); if(el) el.textContent = cod;
+    var link = 'https://mjm-eventos.vercel.app/?ref=' + encodeURIComponent(cod);
+    var msg = 'Vem montar teu fim de semana no MJM Eventos 🎉 Rolês, missões e moedas: ' + link;
+    var a = document.getElementById('v2InviteWhats');
+    if(a) a.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+  function renderComercio(){
+    var st = estado(), n = (st.indicacoes || []).length;
+    var el = document.getElementById('v2ShopCount');
+    if(el) el.textContent = n ? 'Você já indicou ' + n + (n === 1 ? ' comércio' : ' comércios') + ' por aqui.' : 'Você ainda não indicou comércio por aqui.';
+  }
+
+  /* ---------- resgatar e ranking enriquecidos ---------- */
+  function renderResgatarRanking(){
+    var total = totalGanho(), nv = nivelAtual(total);
+    var resBox = document.querySelector('#resgatarModal .app-box');
+    if(resBox && !document.getElementById('v2ResgatarExtra')){
+      var extra = document.createElement('div'); extra.id = 'v2ResgatarExtra'; resBox.appendChild(extra);
+    }
+    var extraEl = document.getElementById('v2ResgatarExtra');
+    if(extraEl) extraEl.innerHTML = '<div class="v2-wallet-nums"><span>Ganhos no total<br><b>' + fmt(total) + '</b></span><span>Usados em cupons<br><b>0</b></span></div>' +
+      '<p style="font-size:13.5px">Quando os parceiros entrarem, cada benefício mostra o custo em moedas e o resgate usa código validado.</p>';
+    var rankBox = document.querySelector('#rankingModal .app-box');
+    if(rankBox && !document.getElementById('v2RankingExtra')){
+      var rExtra = document.createElement('div'); rExtra.id = 'v2RankingExtra'; rankBox.appendChild(rExtra);
+    }
+    var rEl = document.getElementById('v2RankingExtra');
+    if(rEl) rEl.innerHTML = '<div class="v2-level">' + nv.atual.ico + ' <b>' + esc(nv.atual.nome) + '</b> · Nível ' + (nv.idx+1) + ' de 5' +
+      '<div class="v2-level-bar"><i style="width:' + nv.pct + '%"></i></div>' +
+      (nv.prox ? 'Faltam ' + fmt(nv.falta) + ' moedas para ' + esc(nv.prox.nome) + '.' : 'Nível máximo alcançado.') + '</div>' +
+      '<ul class="v2-levels">' + NIVEIS.map(function(n,i){
+        return '<li class="' + (i === nv.idx ? 'on' : '') + '"><span>' + n.ico + ' ' + esc(n.nome) + '</span><span>' + (n.min ? fmt(n.min) + ' 🪙' : 'início') + '</span></li>';
+      }).join('') + '</ul>';
+    var nivelEl = document.getElementById('rankingNivel');
+    if(nivelEl) nivelEl.textContent = nv.atual.nome;
+    var medalEl = document.getElementById('rankingMedal');
+    if(medalEl) medalEl.textContent = nv.atual.ico;
+  }
+
+  /* ---------- eventos ---------- */
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(!t.closest) return;
+    var card = t.closest('[data-v2-missao]');
+    if(card){ abrirDetalhe(card.getAttribute('data-v2-missao')); return; }
+    var acao = t.closest('[data-v2-acao]');
+    if(acao){
+      var nome = acao.getAttribute('data-v2-acao');
+      fecharSheet(document.getElementById('v2DetailModal'));
+      if(nome === 'gratis') clicarFiltroGratis();
+      else if(nome === 'agenda') irParaAgenda();
+      else if(nome === 'checkins'){
+        var btn = box.querySelector('[data-v2-tab="checkins"]'); if(btn) btn.click();
+      }
+      else if(nome === 'convite'){ renderConvite(); abrirSheet('v2InviteModal'); }
+      else if(nome === 'comercio'){ renderComercio(); abrirSheet('v2ShopModal'); }
+      return;
+    }
+    var cidadeRow = t.closest('[data-v2-cidade]');
+    if(cidadeRow){
+      var tipo = cidadeRow.getAttribute('data-v2-cidade');
+      if(tipo === 'eventos') irParaAgenda();
+      else if(tipo === 'gratis') clicarFiltroGratis();
+      else if(tipo === 'roteiro'){ fecharMissoes(); var plan = document.getElementById('planMini'); if(plan) plan.click(); }
+      return;
+    }
+    var filtro = t.closest('[data-v2-filter]');
+    if(filtro){ checkFilter = filtro.getAttribute('data-v2-filter'); checkLimit = 8; renderV2(); return; }
+    if(t.closest('#v2CheckMore')){ checkLimit += 12; renderV2(); return; }
+    var checkBtn = t.closest('[data-v2-checkin]');
+    if(checkBtn){
+      if(API.checkinPorTitulo(checkBtn.getAttribute('data-v2-checkin'))) setTimeout(renderV2, 60);
+      return;
+    }
+    if(t.closest('#v2CopyCode')){
+      var cod = codigoConvite();
+      var feito = function(){ if(typeof window.showToast === 'function') window.showToast('📋','Código copiado', cod + ' pronto para colar.',3200,false); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cod).then(feito, feito); else feito();
+      return;
+    }
+    var sheet = t.closest('.v2-sheet');
+    if(sheet && (t === sheet || t.closest('[data-v2-close]'))) fecharSheet(sheet);
+    if(t.closest('#missionsMini, [data-app-tab="missoes"], [data-app-tab="resgatar"], [data-app-tab="ranking"]')) setTimeout(renderV2, 80);
+    if(t.closest('[data-city], [data-goto-city]')){ setTimeout(renderV2, 700); setTimeout(renderV2, 1600); }
+  });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Escape') return;
+    var abertas = document.querySelectorAll('.v2-sheet.open');
+    if(abertas.length){ ev.stopImmediatePropagation(); abertas.forEach(fecharSheet); }
+  }, true);
+  var shopForm = document.getElementById('v2ShopForm');
+  var shopAcao = 'contato';
+  if(shopForm){
+    shopForm.querySelectorAll('[data-v2-shop-action]').forEach(function(b){
+      b.addEventListener('click', function(){ shopAcao = b.getAttribute('data-v2-shop-action'); });
+    });
+    shopForm.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var nome = document.getElementById('v2ShopName').value.trim();
+      if(!nome) return;
+      var resp = document.getElementById('v2ShopOwner').value.trim();
+      var whats = document.getElementById('v2ShopWhats').value.trim();
+      var insta = document.getElementById('v2ShopInsta').value.trim();
+      var st = estado();
+      st.indicacoes.push({ loja:nome, responsavel:resp, whatsapp:whats, instagram:insta, feitoEm:new Date().toISOString() });
+      API.salvar(); renderComercio(); renderV2();
+      var linhas = ['Loja: ' + nome];
+      if(resp) linhas.push('Responsável: ' + resp);
+      if(whats) linhas.push('WhatsApp da loja: ' + whats);
+      if(insta) linhas.push('Instagram: ' + insta);
+      var msg = shopAcao === 'loja'
+        ? 'Oi! Conheci o MJM Eventos, painel de rolês do fim de semana com missões e moedas. Acho que a ' + nome + ' combina como parceira pra oferecer benefício pra quem junta moedas. Fala com a MJM: https://wa.me/5548996029392'
+        : 'Quero indicar um comércio parceiro pro MJM Eventos.\n' + linhas.join('\n');
+      window.open('https://wa.me/5548996029392?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      fecharSheet(document.getElementById('v2ShopModal'));
+    });
+  }
+  window.addEventListener('storage', function(){ setTimeout(renderV2, 60); });
+  setInterval(function(){
+    var m = document.getElementById('missionsModal');
+    if(m && m.classList.contains('open')) renderV2();
+  }, 4000);
+  renderV2();
+})();
+</script>
+<!-- FIM APP V2 -->
 
 </body>
 </html>
