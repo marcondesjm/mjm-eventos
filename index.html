@@ -6452,5 +6452,817 @@ html[data-theme="dark"]{color-scheme:dark}
 </script>
 <!-- FIM APP V2 -->
 
+<!-- APP V3 29/12/2026: casca de app em tela cheia (Início, Explorar, Missões, Resgatar, Ranking, Perfil).
+     Coleta futura: preservar este bloco inteiro e atualizar EDICAO no bloco MISSOES junto com a edição nova. -->
+<style>
+  #appNav,#themeBtn,#topBtn{display:none!important}
+  body{overflow:hidden!important;padding-bottom:0!important}
+  .loc-modal,.plan-modal,.pop-modal,.app-modal{z-index:2000!important}
+  .toast{z-index:3000!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  #v3App{position:fixed;inset:0;z-index:600;background:#EDF2FA;color:#041137;font-family:inherit;display:flex;flex-direction:column}
+  #v3App *{box-sizing:border-box}
+  html[data-theme="dark"] #v3App{background:#041137;color:#F4F8FF}
+  .v3-main{flex:1;position:relative;min-height:0;max-width:760px;width:100%;margin:0 auto}
+  .v3-screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 118px;display:none;scrollbar-width:none}
+  .v3-screen::-webkit-scrollbar{display:none}
+  .v3-screen.on{display:block}
+  .v3-top{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+  .v3-top h1{font-size:30px;line-height:1.1;margin:0;flex:1;letter-spacing:-.5px}
+  .v3-top .v3-sub{font-size:14px;opacity:.72;font-weight:700;margin-top:3px}
+  .v3-avatar{width:46px;height:46px;border-radius:50%;border:0;background:#2364F5;color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;flex:0 0 auto}
+  .v3-iconbtn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(4,17,55,.12);background:#fff;font-size:20px;cursor:pointer;flex:0 0 auto;position:relative}
+  html[data-theme="dark"] .v3-iconbtn,html[data-theme="dark"] .v3-card,html[data-theme="dark"] .v3-row,html[data-theme="dark"] .v3-search,html[data-theme="dark"] .v3-nav{background:#0B2A6B;color:#F4F8FF;border-color:rgba(244,248,255,.16)}
+  .v3-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(4,17,55,.1);border-radius:18px;padding:0 16px;min-height:56px;box-shadow:0 4px 18px rgba(4,17,55,.06);margin-bottom:14px}
+  .v3-search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:inherit;min-width:0}
+  .v3-card{background:#fff;border:1px solid rgba(4,17,55,.08);border-radius:22px;padding:18px;box-shadow:0 6px 22px rgba(4,17,55,.07);margin-bottom:14px}
+  .v3-wallet{background:linear-gradient(140deg,#041137,#0B2A6B 70%,#2364F5);color:#F4F8FF;border:0;cursor:pointer;width:100%;text-align:left;font:inherit}
+  .v3-wallet .v3-coins{font-size:44px;font-weight:900;line-height:1;color:#D2FF00}
+  .v3-wallet .v3-coins small{font-size:16px;color:#F4F8FF;font-weight:800}
+  .v3-bar{height:10px;border-radius:999px;background:rgba(244,248,255,.22);overflow:hidden;margin:10px 0 6px}
+  .v3-bar i{display:block;height:100%;background:#D2FF00;border-radius:999px}
+  .v3-h2{font-size:21px;margin:20px 0 10px;letter-spacing:-.3px}
+  .v3-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .v3-tile{background:#fff;border:1px solid rgba(4,17,55,.08);border-radius:20px;padding:16px;box-shadow:0 6px 22px rgba(4,17,55,.07);cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:128px;display:flex;flex-direction:column;gap:6px}
+  html[data-theme="dark"] .v3-tile{background:#0B2A6B;color:#F4F8FF;border-color:rgba(244,248,255,.16)}
+  .v3-tile .v3-tico{font-size:30px;line-height:1}
+  .v3-tile b{font-size:17px;line-height:1.25}
+  .v3-tile span{font-size:13px;opacity:.72;font-weight:700}
+  .v3-pill{align-self:flex-start;background:rgba(35,100,245,.12);color:#2364F5;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900;margin-top:auto}
+  html[data-theme="dark"] .v3-pill{background:rgba(210,255,0,.16);color:#D2FF00}
+  .v3-pill.lime{background:#D2FF00;color:#041137}
+  .v3-check{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .v3-check li{display:flex;align-items:center;gap:12px;font-weight:800;font-size:15.5px}
+  .v3-check .v3-cico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(35,100,245,.12);flex:0 0 auto;font-size:15px}
+  .v3-check li.done{opacity:.62}.v3-check li.done .v3-ctxt{text-decoration:line-through}
+  .v3-check li.done .v3-cico{background:#D2FF00;color:#041137}
+  .v3-check .v3-pill{margin:0 0 0 auto}
+  .v3-picks{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .v3-picks::-webkit-scrollbar{display:none}
+  .v3-pick{flex:0 0 78%;max-width:340px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 26px rgba(4,17,55,.12);cursor:pointer;border:1px solid rgba(4,17,55,.08);font:inherit;color:inherit;text-align:left;padding:0}
+  html[data-theme="dark"] .v3-pick{background:#0B2A6B;color:#F4F8FF}
+  .v3-pick img{width:100%;height:170px;object-fit:cover;display:block;background:#041137}
+  .v3-pick .v3-pickbody{padding:14px 16px}
+  .v3-pick b{font-size:17px;line-height:1.3;display:block}
+  .v3-pick span{font-size:13.5px;opacity:.75;font-weight:700}
+  .v3-row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid rgba(4,17,55,.08);border-radius:20px;padding:12px;margin-bottom:10px;box-shadow:0 4px 18px rgba(4,17,55,.06);cursor:pointer;width:100%;font:inherit;color:inherit;text-align:left}
+  .v3-thumb{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:0 0 auto;background:linear-gradient(140deg,#041137,#2364F5);display:grid;place-items:center;font-size:28px;color:#fff;overflow:hidden}
+  img.v3-thumb{display:block}
+  .v3-rowmain{flex:1;min-width:0}
+  .v3-rowmain b{display:block;font-size:16px;line-height:1.3}
+  .v3-rowmain span{display:block;font-size:13.5px;opacity:.74;font-weight:700;margin-top:2px;line-height:1.35}
+  .v3-heart{width:44px;height:44px;border-radius:50%;border:1px solid rgba(4,17,55,.12);background:transparent;font-size:20px;cursor:pointer;flex:0 0 auto;color:inherit}
+  .v3-heart.on{background:#D2FF00;border-color:#D2FF00}
+  .v3-price{font-size:12.5px;font-weight:900;background:rgba(35,100,245,.12);color:#2364F5;border-radius:999px;padding:5px 10px;white-space:nowrap}
+  .v3-price.free{background:#D2FF00;color:#041137}
+  .v3-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+  .v3-chips::-webkit-scrollbar{display:none}
+  .v3-chip{flex:0 0 auto;border:1px solid rgba(4,17,55,.14);background:#fff;color:inherit;border-radius:999px;padding:10px 16px;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;min-height:44px}
+  html[data-theme="dark"] .v3-chip{background:#0B2A6B;color:#F4F8FF}
+  .v3-chip.on{background:#041137;color:#D2FF00;border-color:#041137}
+  html[data-theme="dark"] .v3-chip.on{background:#D2FF00;color:#041137}
+  .v3-subtabs{display:flex;background:rgba(4,17,55,.08);border-radius:999px;padding:4px;margin-bottom:14px}
+  html[data-theme="dark"] .v3-subtabs{background:rgba(244,248,255,.14)}
+  .v3-subtab{flex:1;border:0;background:transparent;font:inherit;font-weight:900;font-size:15px;padding:11px 6px;border-radius:999px;cursor:pointer;color:inherit;min-height:46px}
+  .v3-subtab.on{background:#041137;color:#D2FF00}
+  html[data-theme="dark"] .v3-subtab.on{background:#D2FF00;color:#041137}
+  .v3-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:999px;border:0;background:#D2FF00;color:#041137;font:inherit;font-weight:900;font-size:16px;cursor:pointer;text-decoration:none;padding:13px 18px;margin-top:12px}
+  .v3-cta.blue{background:#2364F5;color:#fff}
+  .v3-cta.ghost{background:transparent;border:2px solid rgba(4,17,55,.18);color:inherit}
+  html[data-theme="dark"] .v3-cta.ghost{border-color:rgba(244,248,255,.35)}
+  .v3-cta.wa{background:#25D366;color:#041137}
+  .v3-nav{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid rgba(4,17,55,.1);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto;width:100%}
+  .v3-tab{flex:1;border:0;background:transparent;font:inherit;font-size:12px;font-weight:800;color:inherit;opacity:.62;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:16px;cursor:pointer;min-height:56px;position:relative}
+  .v3-tab .v3-nico{font-size:23px;line-height:1}
+  .v3-tab.on{opacity:1;background:rgba(210,255,0,.55)}
+  html[data-theme="dark"] .v3-tab.on{background:rgba(210,255,0,.2);color:#D2FF00}
+  .v3-badge{position:absolute;top:2px;right:calc(50% - 26px);background:#2364F5;color:#fff;border-radius:999px;min-width:21px;height:21px;padding:0 5px;font-size:11px;font-weight:900;display:grid;place-items:center}
+  .v3-sheetwrap{position:fixed;inset:0;z-index:900;background:rgba(2,8,28,.55);display:none;align-items:flex-end;justify-content:center}
+  .v3-sheetwrap.open{display:flex}
+  .v3-sheet{background:#F4F8FF;color:#041137;width:100%;max-width:760px;max-height:92dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:14px 18px calc(26px + env(safe-area-inset-bottom,0px))}
+  html[data-theme="dark"] .v3-sheet{background:#0B2A6B;color:#F4F8FF}
+  .v3-grab{width:52px;height:5px;border-radius:999px;background:rgba(4,17,55,.25);margin:0 auto 14px}
+  .v3-sheet h2{font-size:25px;margin:6px 44px 8px 0;line-height:1.2}
+  .v3-x{float:right;width:44px;height:44px;border-radius:50%;border:0;background:rgba(4,17,55,.08);font-size:22px;cursor:pointer;color:inherit}
+  .v3-heroimg{width:100%;height:240px;object-fit:cover;border-radius:20px;display:block;background:#041137}
+  .v3-meta{display:grid;gap:8px;margin:14px 0;font-weight:700;font-size:15px}
+  .v3-input{width:100%;border:1px solid rgba(4,17,55,.16);border-radius:16px;padding:14px 16px;font:inherit;font-size:16px;margin-bottom:10px;background:#fff;color:#041137}
+  .v3-empty{text-align:center;padding:38px 18px}
+  .v3-empty .v3-eico{font-size:52px}
+  .v3-empty p{opacity:.75;font-weight:700;line-height:1.5}
+  .v3-menurow{display:flex;align-items:center;gap:14px;width:100%;background:transparent;border:0;border-bottom:1px solid rgba(4,17,55,.08);padding:15px 2px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:58px}
+  html[data-theme="dark"] .v3-menurow{border-color:rgba(244,248,255,.14)}
+  .v3-menurow .v3-mico{width:44px;height:44px;border-radius:14px;background:rgba(35,100,245,.12);display:grid;place-items:center;font-size:21px;flex:0 0 auto}
+  .v3-menurow b{display:block;font-size:16px}
+  .v3-menurow span{display:block;font-size:13.5px;opacity:.72;font-weight:700}
+  .v3-menurow .v3-chev{margin-left:auto;opacity:.5;font-size:20px}
+  .v3-podium{display:flex;align-items:flex-end;gap:10px;margin:18px 0 6px}
+  .v3-pod{flex:1;text-align:center}
+  .v3-pod .v3-podava{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:900;font-size:22px;background:rgba(35,100,245,.14);color:#2364F5;border:3px solid transparent}
+  .v3-pod.first .v3-podava{width:82px;height:82px;font-size:28px;background:#D2FF00;color:#041137;border-color:#041137}
+  .v3-podbase{border-radius:18px 18px 0 0;background:linear-gradient(180deg,#2364F5,#041137);color:#fff;font-weight:900;display:grid;place-items:center;font-size:26px}
+  .v3-medals{display:grid;gap:12px}
+  .v3-medalrow .v3-tiers{display:flex;gap:6px;margin:8px 0}
+  .v3-tier{flex:1;text-align:center;font-size:11.5px;font-weight:900;opacity:.45}
+  .v3-tier .v3-tmedal{font-size:26px;display:block;filter:grayscale(1)}
+  .v3-tier.on{opacity:1}.v3-tier.on .v3-tmedal{filter:none}
+  .v3-strip{display:flex;gap:12px;align-items:center;background:linear-gradient(130deg,#041137,#2364F5);color:#F4F8FF;border-radius:22px;padding:16px;margin-bottom:14px;text-decoration:none}
+  .v3-strip b{display:block;font-size:16.5px}.v3-strip span{font-size:13.5px;opacity:.85;font-weight:700}
+  .v3-seg{display:flex;border:1.5px solid rgba(4,17,55,.25);border-radius:999px;overflow:hidden;margin-bottom:12px;background:#fff}
+  html[data-theme="dark"] .v3-seg{background:#0B2A6B;border-color:rgba(244,248,255,.3)}
+  .v3-seg button{flex:1;border:0;background:transparent;font:inherit;font-weight:900;font-size:15.5px;padding:14px 6px;cursor:pointer;color:inherit;min-height:52px}
+  .v3-seg button.on{background:rgba(35,100,245,.16);color:#2364F5}
+  html[data-theme="dark"] .v3-seg button.on{background:#D2FF00;color:#041137}
+  .v3-dayhead{font-size:20px;font-weight:900;margin:18px 0 10px}
+  .v3-dayhead span{font-weight:700;opacity:.65;font-size:15px;margin-left:6px}
+  .v3-ev{display:flex;gap:14px;background:#fff;border:1px solid rgba(4,17,55,.07);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 5px 20px rgba(4,17,55,.06);cursor:pointer}
+  html[data-theme="dark"] .v3-ev{background:#0B2A6B;border-color:rgba(244,248,255,.14)}
+  .v3-evimg{width:92px;height:128px;border-radius:16px;object-fit:cover;flex:0 0 auto;background:linear-gradient(150deg,#041137,#2364F5);display:grid;place-items:center;font-size:36px;color:#fff;overflow:hidden}
+  img.v3-evimg{display:block}
+  .v3-evmain{flex:1;min-width:0}
+  .v3-evtime{color:#2364F5;font-weight:900;font-size:17px}
+  html[data-theme="dark"] .v3-evtime{color:#D2FF00}
+  .v3-evcat{display:inline-block;background:rgba(35,100,245,.12);color:#2364F5;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900;margin:5px 0}
+  html[data-theme="dark"] .v3-evcat{background:rgba(210,255,0,.16);color:#D2FF00}
+  .v3-evmain b{display:block;font-size:17.5px;line-height:1.3}
+  .v3-evplace{font-size:14.5px;opacity:.78;font-weight:600;line-height:1.4;margin-top:3px}
+  .v3-evprice{font-size:14.5px;font-weight:800;margin-top:3px}
+  .v3-evprice.free{color:#1a7f37}
+  html[data-theme="dark"] .v3-evprice.free{color:#D2FF00}
+  .v3-note{font-size:13.5px;opacity:.72;font-weight:700;line-height:1.55}
+  @media(min-width:900px){.v3-screen{padding-top:28px}.v3-pick{flex-basis:46%}.v3-nav{border-radius:24px 24px 0 0}}
+</style>
+<div id="v3App" aria-label="MJM Eventos">
+  <div class="v3-main" id="v3Main"></div>
+  <nav class="v3-nav" id="v3Nav" aria-label="Navegação do app"></nav>
+</div>
+<div class="v3-sheetwrap" id="v3SheetWrap" role="dialog" aria-modal="true"><div class="v3-sheet" id="v3Sheet"></div></div>
+<script>
+(function(){
+'use strict';
+var API=window.MJM_MISSOES; if(!API) return;
+var WA='https://wa.me/5548996029392';
+var NIVEIS=[{nome:'Novato no rolê',ico:'⭐',min:0},{nome:'Explorador do fim de semana',ico:'🧭',min:500},{nome:'Caçador de rolê grátis',ico:'🆓',min:1500},{nome:'Veterano da cidade',ico:'🥇',min:4000},{nome:'Lenda do fim de semana',ico:'👑',min:10000}];
+var PRAIAS={'grande-florianopolis':'florianopolis','rio':'rio','salvador':'salvador','recife':'recife','fortaleza':'fortaleza','sao-paulo':'litoral-paulista','curitiba':'litoral-paranaense'};
+var TABS=[{id:'inicio',ico:'🏠',rot:'Início'},{id:'explorar',ico:'🗺️',rot:'Explorar'},{id:'missoes',ico:'🏆',rot:'Missões'},{id:'resgatar',ico:'🎁',rot:'Resgatar'},{id:'ranking',ico:'📊',rot:'Ranking'}];
+var tab='inicio', missSub='missoes', expFilter='todos', expLista='todos', expQuery='', iniQuery='', checkFilter='todos', checkLimit=8, rankPeriod='semana', resgFilter='todas';
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function fmt(n){return Number(n||0).toLocaleString('pt-BR');}
+function st(){return API.estado();}
+function cidade(){return API.cidadeAtual();}
+function cidadeNome(){return API.cidades[cidade()]||'Grande Florianópolis';}
+function total(){return API.pontosTotais();}
+function nivel(){var t=total(),idx=0;NIVEIS.forEach(function(n,i){if(t>=n.min)idx=i;});var prox=NIVEIS[idx+1]||null;return{atual:NIVEIS[idx],idx:idx,prox:prox,falta:prox?prox.min-t:0,pct:prox?Math.min(100,Math.round((t-NIVEIS[idx].min)/(prox.min-NIVEIS[idx].min)*100)):100};}
+function perfil(){try{return JSON.parse(localStorage.getItem('mjm-perfil-v3')||'{}');}catch(e){return{};}}
+function savePerfil(p){try{localStorage.setItem('mjm-perfil-v3',JSON.stringify(p));}catch(e){}}
+function apelido(){return perfil().apelido||'Explorador';}
+function iniciais(){var a=apelido().trim().split(/\s+/);return ((a[0]||'E')[0]+(a[1]?a[1][0]:'')).toUpperCase();}
+function roteiro(){try{var r=JSON.parse(localStorage.getItem('mjm-roteiro')||'[]');return Array.isArray(r)?r:[];}catch(e){return[];}}
+function noRoteiro(titulo){return roteiro().some(function(r){return r.title===titulo;});}
+function eventos(){try{return API.eventosCidade();}catch(e){return[];}}
+function cardEl(titulo){
+  var sel=cidade()==='grande-florianopolis'?'.day.floripa-block .card[data-days]':'#cityDays .card[data-days]';
+  var found=null;
+  document.querySelectorAll(sel).forEach(function(c){if(!found&&(c.getAttribute('data-title')===titulo||(c.querySelector('h4')||{}).textContent===titulo))found=c;});
+  if(!found)document.querySelectorAll('.card[data-title]').forEach(function(c){if(!found&&c.getAttribute('data-title')===titulo)found=c;});
+  return found;
+}
+function info(titulo){
+  var ev=eventos().filter(function(e){return e.titulo===titulo;})[0]||{titulo:titulo,dias:[],meta:'',tags:[],gratis:false,pontos:100,categorias:[],ativaDia:'',feito:false};
+  var c=cardEl(titulo),desc='',price='',link='',lat='',lng='',meta=ev.meta||'';
+  if(c){
+    var p=c.querySelector('p'); if(p)desc=p.textContent.trim();
+    var pr=c.querySelector('.price'); if(pr)price=pr.textContent.trim();
+    var a=c.querySelector('a.btn-link'); if(a)link=a.href;
+    lat=c.getAttribute('data-lat')||''; lng=c.getAttribute('data-lng')||'';
+    var metas=[]; c.querySelectorAll('.meta span').forEach(function(s){metas.push(s.textContent.trim());});
+    if(metas.length)meta=metas.join(' · ');
+  }
+  var img=(window.THUMB_IMAGES&&window.THUMB_IMAGES[titulo])||'';
+  if(!img&&c){var im=c.querySelector('img');if(im)img=im.src;}
+  return{titulo:titulo,desc:desc,price:price||(ev.gratis?'GRÁTIS':''),link:link,lat:lat,lng:lng,meta:meta,tags:ev.tags||[],gratis:!!ev.gratis,pontos:ev.pontos||(ev.gratis?50:100),categorias:ev.categorias||[],ativaDia:ev.ativaDia||'',feito:!!ev.feito,distTxt:ev.distTxt||'',img:img,dias:ev.dias||[]};
+}
+function picks(){
+  var out=[],seen={};
+  var sel=cidade()==='grande-florianopolis'?'#destaques .pick':'#cityPicksGrid .pick';
+  document.querySelectorAll(sel).forEach(function(p){
+    var h=p.querySelector('h3,h4'); if(!h)return;
+    var titulo=h.textContent.trim(); if(seen[titulo])return; seen[titulo]=1;
+    var img=p.querySelector('img');
+    var inf=info(titulo); if(img&&img.src)inf.img=img.src;
+    var sub=p.querySelector('p'); if(sub&&!inf.desc)inf.desc=sub.textContent.trim();
+    out.push(inf);
+  });
+  return out.slice(0,3);
+}
+function dataEdicao(){
+  var el=document.getElementById('heroPillDate');
+  return el?el.textContent.trim():'Sex 1 → Dom 3 de janeiro de 2027';
+}
+function visitouKey(titulo){return 'visitou|'+API.edicao+'|'+cidade()+'|'+norm(titulo);}
+function jaVisitou(titulo){return !!(st().extras&&st().extras[visitouKey(titulo)]);}
+function toast(titulo,txt){if(typeof window.showToast==='function')window.showToast('🪙',titulo,txt,4200,false);}
+function walletHTML(){
+  var n=nivel();
+  return '<button class="v3-card v3-wallet" type="button" data-go="missoes"><div style="display:flex;align-items:center;gap:16px">'
+  +'<div><div class="v3-coins">'+fmt(total())+' <small>moedas 🪙</small></div><div style="font-weight:800;opacity:.85;margin-top:4px">Ganhos '+fmt(total())+' · Usados 0</div></div>'
+  +'<div style="flex:1;min-width:0"><b>'+n.atual.ico+' Nível '+(n.idx+1)+' · '+esc(n.atual.nome)+'</b>'
+  +'<div class="v3-bar"><i style="width:'+n.pct+'%"></i></div>'
+  +'<span style="font-weight:700;opacity:.88;font-size:13.5px">'+(n.prox?('Faltam '+fmt(n.falta)+' moedas para '+esc(n.prox.nome)):'Nível máximo alcançado 👑')+'</span></div>'
+  +'<span style="font-size:26px">›</span></div></button>';
+}
+function primeirasHTML(){
+  var ex=st().extras||{};
+  var itens=[
+    {done:!!ex.conheceu,txt:'Conhecer as missões do painel',valor:''},
+    {done:!!ex.primeiroCheckin,txt:'Fazer seu 1º check-in “Eu fui”',valor:'+50 🪙'},
+    {done:!!ex.compartilhar,txt:'Compartilhar a conquista',valor:'+30 🪙'}
+  ];
+  if(itens.every(function(i){return i.done;}))return '';
+  return '<div class="v3-card"><b style="font-size:18px">Suas primeiras moedas</b><ul class="v3-check" style="margin-top:12px">'
+  +itens.map(function(i){return '<li class="'+(i.done?'done':'')+'"><span class="v3-cico">'+(i.done?'✓':'○')+'</span><span class="v3-ctxt">'+esc(i.txt)+'</span>'+(i.valor?'<span class="v3-pill lime">'+i.valor+'</span>':'')+'</li>';}).join('')
+  +'</ul></div>';
+}
+function heartBtn(titulo){
+  var on=noRoteiro(titulo);
+  return '<button class="v3-heart'+(on?' on':'')+'" type="button" data-heart="'+esc(titulo)+'" aria-label="'+(on?'Tirar do Meu roteiro':'Salvar no Meu roteiro')+'">'+(on?'❤️':'🤍')+'</button>';
+}
+function parseMeta(inf){
+  var meta=String(inf.meta||'');
+  var hora='',local='';
+  var mh=meta.match(/(Sex|Sáb|Sab|Dom)\s*([0-9]{1,2}h[0-9]{0,2})/i);
+  if(mh)hora=mh[2];
+  var partes=meta.split('📍');
+  if(partes.length>1)local=partes[1].trim();
+  else local=meta.replace(/^[🕐🕜⏰\s]*/,'').trim();
+  return {hora:hora,local:local};
+}
+function icoCategoria(cat){
+  var c=norm(cat||'');
+  if(/show|musica|pagode|samba/.test(c))return '🎤';
+  if(/festa|balada/.test(c))return '🎉';
+  if(/feira|mercado/.test(c))return '🧺';
+  if(/praia|verao/.test(c))return '🏖️';
+  if(/arte|teatro|cultura|museu/.test(c))return '🎭';
+  if(/esporte|corrida|futebol/.test(c))return '⚽';
+  if(/familia|infantil|crianca/.test(c))return '👨‍👩‍👧';
+  if(/gratis/.test(c))return '🆓';
+  return '🎉';
+}
+function rowHTML(inf){
+  var pm=parseMeta(inf);
+  var cat=tagLimpa(inf.tags).split(' · ')[0];
+  var thumb=inf.img?'<img class="v3-evimg" src="'+inf.img+'" alt="">':'<span class="v3-evimg">'+icoCategoria(cat)+'</span>';
+  return '<div class="v3-ev" data-open="'+esc(inf.titulo)+'" role="button" tabindex="0">'+thumb
+  +'<div class="v3-evmain">'
+  +(pm.hora?'<div class="v3-evtime">'+esc(pm.hora)+'</div>':'')
+  +'<span class="v3-evcat">'+esc(cat)+'</span>'
+  +'<b>'+esc(inf.titulo)+'</b>'
+  +(pm.local?'<div class="v3-evplace">'+esc(pm.local)+'</div>':'')
+  +(inf.distTxt?'<div class="v3-evplace">📍 '+esc(inf.distTxt)+'</div>':'')
+  +(inf.price?'<div class="v3-evprice'+(inf.gratis?' free':'')+'">'+esc(inf.price)+'</div>':'')
+  +'</div>'+heartBtn(inf.titulo)+'</div>';
+}
+function topHTML(titulo,sub,extra){
+  return '<div class="v3-top"><div style="flex:1;min-width:0"><h1>'+titulo+'</h1>'+(sub?'<div class="v3-sub">'+sub+'</div>':'')+'</div>'+(extra||'')+'</div>';
+}
+function avatarBtn(){return '<button class="v3-avatar" type="button" data-go="perfil" aria-label="Abrir meu perfil">'+esc(iniciais())+'</button>';}
+function perdeuHTML(){
+  var t=document.getElementById('perdeuTicker');
+  var txt=t?t.textContent.trim():'';
+  if(!txt)return '';
+  return '<div class="v3-card" style="background:linear-gradient(130deg,#8F0E1E,#C8102E);color:#fff;border:0"><b>😱 Você perdeu</b><p style="margin:6px 0 0;font-weight:700;line-height:1.5">'+esc(txt)+'</p><p class="v3-note" style="color:#FFE9EC">Não perde o próximo: volta toda semana e monta teu roteiro.</p></div>';
+}
+function renderInicio(){
+  var evs=eventos(),gratis=evs.filter(function(e){return e.gratis;}).length;
+  var pk=picks();
+  var proximos=evs.slice(0,6).map(function(e){return info(e.titulo);});
+  var praiaSlug=PRAIAS[cidade()];
+  var tiles=[
+    {ico:'🎉',t:'Eventos',s:evs.length+' rolês na cidade',act:'data-go="explorar"'},
+    {ico:'🆓',t:'Grátis',s:gratis+' rolês sem pagar',act:'data-explore-filter="gratis"'},
+    {ico:'🏖️',t:'Praias',s:praiaSlug?'Condição de hoje':'Sem praia nesta cidade',act:praiaSlug?('data-praias="1"'):'data-go="explorar"'},
+    {ico:'📌',t:'Meu roteiro',s:roteiro().length+' salvo(s) no aparelho',act:'data-go="perfil-roteiro"'},
+    {ico:'🏆',t:'Missões',s:API.progresso(cidade())+'/3 nesta cidade',act:'data-go="missoes"'},
+    {ico:'📍',t:'Trocar cidade',s:cidadeNome(),act:'data-city-picker="1"'}
+  ];
+  return topHTML('Olá, '+esc(apelido())+' 👋',esc(cidadeNome())+' · '+esc(dataEdicao()),
+      '<button class="v3-iconbtn" type="button" data-go="perfil" aria-label="Avisos e perfil">🔔</button>'+avatarBtn())
+  +'<label class="v3-search">🔎<input id="v3IniSearch" type="search" placeholder="Buscar rolê, show, feira…" value="'+esc(iniQuery)+'" aria-label="Buscar rolê"></label>'
+  +walletHTML()+primeirasHTML()
+  +'<div class="v3-strip"><span style="font-size:30px">🌤️</span><div style="flex:1"><b>'+esc(cidadeNome())+' neste fim de semana</b><span id="v3Weather">'+evs.length+' rolês · '+gratis+' grátis · previsão no topo da agenda</span></div><button class="v3-chip" type="button" data-go="explorar" style="color:#041137">Ver</button></div>'
+  +'<h2 class="v3-h2">Na cidade</h2><div class="v3-grid2">'
+  +tiles.map(function(t){return '<button class="v3-tile" type="button" '+t.act+'><span class="v3-tico">'+t.ico+'</span><b>'+t.t+'</b><span>'+esc(t.s)+'</span></button>';}).join('')
+  +'</div>'
+  +(pk.length?'<h2 class="v3-h2">🔥 Os 3 imperdíveis</h2><div class="v3-picks">'
+    +pk.map(function(p){return '<button class="v3-pick" type="button" data-open="'+esc(p.titulo)+'">'
+      +(p.img?'<img src="'+p.img+'" alt="">':'<span class="v3-thumb" style="width:100%;height:170px;border-radius:0;font-size:54px">🎉</span>')
+      +'<span class="v3-pickbody"><b>'+esc(p.titulo)+'</b><span>'+esc(p.meta||p.desc)+'</span></span></button>';}).join('')
+    +'</div>':'')
+  +perdeuHTML()
+  +'<h2 class="v3-h2">Próximos rolês</h2>'
+  +(proximos.length?proximos.map(rowHTML).join(''):'<div class="v3-card v3-empty"><div class="v3-eico">🎉</div><p>A agenda desta cidade está chegando.</p></div>')
+  +'<button class="v3-cta blue" type="button" data-go="explorar">Ver todos os '+evs.length+' rolês</button>'
+  +'<p class="v3-note" id="v3Counter" style="text-align:center;margin-top:16px"></p>';
+}
+function filtrarEventos(){
+  var q=norm(expQuery);
+  return eventos().filter(function(e){
+    if(q&&norm(e.titulo+' '+e.meta+' '+(Array.isArray(e.tags)?e.tags.join(' '):(e.tags||''))).indexOf(q)===-1)return false;
+    if(expFilter==='gratis')return e.gratis;
+    if(expFilter==='familia')return (e.categorias||[]).indexOf('familia')!==-1||/familia|crianca|infantil/.test(norm((Array.isArray(e.tags)?e.tags.join(' '):(e.tags||''))));
+    if(expFilter==='show')return /show|musica|pagode|samba|sertanejo|rock/.test(norm((Array.isArray(e.tags)?e.tags.join(' '):(e.tags||''))+' '+e.titulo));
+    if(expFilter==='festa')return /festa|balada|party|reveillon/.test(norm((Array.isArray(e.tags)?e.tags.join(' '):(e.tags||''))+' '+e.titulo));
+    if(expFilter==='praia-feira')return (e.categorias||[]).indexOf('praia-feira')!==-1||/praia|feira/.test(norm((Array.isArray(e.tags)?e.tags.join(' '):(e.tags||''))+' '+e.titulo));
+    return true;
+  });
+}
+function renderExplorar(){
+  var filtros=[['todos','⚙️ Filtros'],['gratis','Grátis'],['show','Show'],['festa','Festa'],['familia','Família'],['praia-feira','Praia/Feira']];
+  var lista=filtrarEventos();
+  if(expLista==='minha')lista=lista.filter(function(e){return noRoteiro(e.titulo);});
+  var diasOrdem=[['sex','Sexta','1/01'],['sab','Sábado','2/01'],['dom','Domingo','3/01']];
+  var usados={},corpo='';
+  diasOrdem.forEach(function(d){
+    var doDia=lista.filter(function(e){return (e.dias||[]).indexOf(d[0])!==-1&&!usados[e.titulo];});
+    doDia.forEach(function(e){usados[e.titulo]=1;});
+    if(doDia.length)corpo+='<div class="v3-dayhead">'+d[1]+'<span>'+d[2]+'</span></div>'+doDia.map(function(e){return rowHTML(info(e.titulo));}).join('');
+  });
+  var resto=lista.filter(function(e){return !usados[e.titulo];});
+  if(resto.length)corpo+=resto.map(function(e){return rowHTML(info(e.titulo));}).join('');
+  return topHTML('Eventos',esc(cidadeNome())+' · '+esc(dataEdicao()),
+      '<button class="v3-iconbtn" type="button" data-city-picker="1" aria-label="Trocar cidade">📍</button>'+avatarBtn())
+  +'<label class="v3-search">🔎<input id="v3ExpSearch" type="search" placeholder="Buscar evento ou lugar" value="'+esc(expQuery)+'" aria-label="Buscar evento"></label>'
+  +'<div class="v3-seg" role="tablist"><button type="button" class="'+(expLista==='todos'?'on':'')+'" data-exp-lista="todos">Todos</button>'
+  +'<button type="button" class="'+(expLista==='minha'?'on':'')+'" data-exp-lista="minha">❤️ Minha lista</button></div>'
+  +'<div class="v3-chips">'+filtros.map(function(f){return '<button class="v3-chip'+(expFilter===f[0]?' on':'')+'" type="button" data-exp-filter="'+f[0]+'">'+f[1]+'</button>';}).join('')
+  +'<button class="v3-chip" type="button" data-mapa-cidade="1">🗺️ Mapa</button></div>'
+  +'<p class="v3-note" style="margin:0 0 4px"><b>'+lista.length+'</b> rolê(s)'+(expQuery?' para “'+esc(expQuery)+'”':'')+'</p>'
+  +(lista.length?corpo
+    :'<div class="v3-card v3-empty"><div class="v3-eico">'+(expLista==='minha'?'🤍':'🔎')+'</div><b>'+(expLista==='minha'?'Sua lista está vazia':'Nenhum rolê encontrado')+'</b><p>'+(expLista==='minha'?'Toque no coração de um evento para guardar aqui.':'Não achou o evento? Cadastra ele grátis ou pede tua cidade.')+'</p>'
+      +(expLista==='minha'?'<button class="v3-cta" type="button" data-exp-lista="todos">Ver todos os eventos</button>'
+        :'<button class="v3-cta" type="button" data-cadastro="1">Cadastrar evento</button>'
+        +'<a class="v3-cta wa" target="_blank" rel="noopener" href="'+WA+'?text='+encodeURIComponent('Oi! Quero cadastrar um evento no MJM Eventos 🙏')+'">Chamar no WhatsApp</a>')
+      +'</div>')
+  +'<button class="v3-cta ghost" type="button" data-cadastro="1">➕ Cadastrar evento ou pedir cidade</button>';
+}
+function missoesGridHTML(){
+  var feitos=API.missoesFeitas(cidade());
+  var cards=[
+    {ico:'🆓',t:'1 rolê grátis',v:'+50 🪙',done:!!feitos.gratis,act:'data-explore-filter="gratis"',d:'Faça check-in “Eu fui” num evento gratuito durante o rolê.'},
+    {ico:'👨‍👩‍👧',t:'1 rolê em família',v:'+50 a +100 🪙',done:!!feitos.familia,act:'data-explore-filter="familia"',d:'Check-in num programa em família ou infantil.'},
+    {ico:'🏖️',t:'1 praia ou feira',v:'+50 a +100 🪙',done:!!feitos['praia-feira'],act:'data-explore-filter="praia-feira"',d:'Check-in numa praia ou feira da cidade.'},
+    {ico:'🏆',t:'Fechar 3/3',v:'+50 🪙',done:API.progresso(cidade())>=3,act:'data-miss-sub="checkins"',d:'Complete as 3 missões da cidade e ganhe o bônus.'},
+    {ico:'📍',t:'Check-in perto de você',v:'até +100 🪙',done:false,act:'data-miss-sub="checkins"',d:'Veja os rolês de agora e toque em “Eu fui” no local.'},
+    {ico:'👋',t:'Já visitou?',v:'+30 🪙',done:false,act:'data-miss-sub="checkins"',d:'Marque um lugar que você já foi e ganhe menos que o check-in no local.'},
+    {ico:'👥',t:'Indicar um amigo',v:'convite',done:false,act:'data-miss-sub="indicar"',d:'Compartilhe teu código de convite.'},
+    {ico:'🏪',t:'Indicar um comércio',v:'parceria',done:false,act:'data-miss-sub="indicar"',d:'Indique uma loja para virar parceira de resgates.'}
+  ];
+  return '<div class="v3-grid2">'+cards.map(function(c){
+    return '<button class="v3-tile" type="button" data-mission="'+esc(c.t)+'" data-mission-desc="'+esc(c.d)+'" data-mission-valor="'+esc(c.v)+'" '+c.act+'><span class="v3-tico">'+c.ico+'</span><b>'+esc(c.t)+(c.done?' ✓':'')+'</b><span class="v3-pill'+(c.done?' lime':'')+'">'+esc(c.v)+'</span></button>';
+  }).join('')+'</div>';
+}
+function checkinsHTML(){
+  var filtros=[['todos','Todos'],['gratis','🆓 Grátis'],['familia','👨‍👩‍👧 Família'],['praia-feira','🏖️ Praia/Feira']];
+  var lista=eventos().filter(function(e){
+    if(checkFilter==='gratis')return e.gratis;
+    if(checkFilter==='todos')return true;
+    return (e.categorias||[]).indexOf(checkFilter)!==-1;
+  });
+  var vis=lista.slice(0,checkLimit);
+  return '<div class="v3-chips">'+filtros.map(function(f){return '<button class="v3-chip'+(checkFilter===f[0]?' on':'')+'" type="button" data-check-filter="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>'
+  +vis.map(function(e){
+    var inf=info(e.titulo);
+    var acao;
+    if(inf.feito)acao='<span class="v3-pill lime">✓ Check-in feito</span>';
+    else if(inf.ativaDia)acao='<button class="v3-chip on" type="button" data-checkin="'+esc(inf.titulo)+'">Eu fui · +'+inf.pontos+' 🪙</button>';
+    else if(jaVisitou(inf.titulo))acao='<span class="v3-pill lime">✓ Já visitei</span>';
+    else acao='<button class="v3-chip" type="button" data-visitou="'+esc(inf.titulo)+'">Já visitei · +30 🪙</button>';
+    return '<div class="v3-card" style="padding:14px"><div style="display:flex;gap:12px;align-items:center">'
+      +(inf.img?'<img class="v3-thumb" src="'+inf.img+'" alt="">':'<span class="v3-thumb">📍</span>')
+      +'<div class="v3-rowmain" data-open="'+esc(inf.titulo)+'" role="button" tabindex="0"><b>'+esc(inf.titulo)+'</b><span>'+esc(inf.meta)+'</span>'
+      +(inf.distTxt?'<span>📍 '+esc(inf.distTxt)+'</span>':'')+'</div>'+heartBtn(inf.titulo)+'</div>'
+      +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+acao
+      +'<span class="v3-note">'+(inf.ativaDia?'Rolando agora ou na janela do check-in':'Check-in vale durante o rolê')+'</span></div></div>';
+  }).join('')
+  +(lista.length>checkLimit?'<button class="v3-cta ghost" type="button" data-check-more="1">Mostrar mais ('+(lista.length-checkLimit)+' restantes)</button>':'');
+}
+function codigoConvite(){
+  var s=st();
+  if(!s.convite){
+    var letras='ABCDEFGHJKMNPQRSTUVWXYZ23456789',cod='';
+    for(var i=0;i<6;i++)cod+=letras[Math.floor(Math.random()*letras.length)];
+    s.convite='MJM-'+cod; API.salvar();
+  }
+  return s.convite;
+}
+function indicarHTML(){
+  var cod=codigoConvite();
+  var link='https://mjm-eventos.vercel.app/?ref='+encodeURIComponent(cod);
+  var indicadas=(st().indicacoes||[]).length;
+  return '<div class="v3-card"><b style="font-size:19px">👥 Convidar amigos</b>'
+  +'<p class="v3-note">Teu código de convite</p><div style="font-size:30px;font-weight:900;letter-spacing:1px">'+esc(cod)+'</div>'
+  +'<p class="v3-note">1. Compartilha o link · 2. Teu amigo abre o painel · 3. Moedas de indicação entram quando houver cadastro e validação.</p>'
+  +'<button class="v3-cta blue" type="button" data-copy="'+esc(cod)+'">Copiar código</button>'
+  +'<a class="v3-cta wa" target="_blank" rel="noopener" data-share-bonus="1" href="https://wa.me/?text='+encodeURIComponent('Bora pro rolê? 🎉 Vê os eventos do fim de semana e ganha moedas nas missões: '+link)+'">Compartilhar no WhatsApp</a></div>'
+  +'<div class="v3-card"><b style="font-size:19px">🏪 Indicar um comércio</b>'
+  +'<p class="v3-note">Loja parceira vira resgate com moedas. Sem promessa de moeda até fechar a parceria.'+(indicadas?' Você já indicou '+indicadas+' comércio(s).':'')+'</p>'
+  +'<input class="v3-input" id="v3ShopName" placeholder="Nome da loja *" maxlength="80">'
+  +'<input class="v3-input" id="v3ShopOwner" placeholder="Responsável (opcional)" maxlength="80">'
+  +'<input class="v3-input" id="v3ShopWhats" placeholder="WhatsApp da loja (opcional)" maxlength="25" inputmode="tel">'
+  +'<input class="v3-input" id="v3ShopInsta" placeholder="Instagram da loja (opcional)" maxlength="60">'
+  +'<button class="v3-cta" type="button" data-shop="contato">Solicitar contato da MJM</button>'
+  +'<button class="v3-cta ghost" type="button" data-shop="loja">Enviar para a loja</button></div>';
+}
+function renderMissoes(){
+  var subs=[['missoes','Missões'],['checkins','Check-ins'],['indicar','Indicar']];
+  var body='';
+  if(missSub==='checkins')body=checkinsHTML();
+  else if(missSub==='indicar')body=indicarHTML();
+  else body=primeirasHTML()+'<h2 class="v3-h2">Missões · ganhe moedas agora</h2>'+missoesGridHTML()
+    +'<p class="v3-note" style="margin-top:14px">Progresso nesta cidade: <b>'+API.progresso(cidade())+'/3</b>. Toque numa missão para ver como funciona.</p>';
+  return topHTML('Missões',esc(cidadeNome())+' · '+esc(dataEdicao()),avatarBtn())
+  +walletHTML()
+  +'<div class="v3-subtabs" role="tablist">'+subs.map(function(s){return '<button class="v3-subtab'+(missSub===s[0]?' on':'')+'" type="button" data-miss-sub="'+s[0]+'">'+s[1]+'</button>';}).join('')+'</div>'
+  +body;
+}
+function renderResgatar(){
+  var cats=[['todas','Todas'],['comida','🍔 Comida'],['passeio','🎟️ Passeio'],['servico','✂️ Serviço']];
+  var cards=[
+    {cat:'comida',ico:'🍔',t:'Parceiros de comida chegando',s:'Restaurante, café e lanche da cidade'},
+    {cat:'passeio',ico:'🎟️',t:'Parceiros de passeio chegando',s:'Tour, parque e experiência local'},
+    {cat:'servico',ico:'✂️',t:'Parceiros de serviço chegando',s:'Barbearia, beleza e cuidados'}
+  ].filter(function(c){return resgFilter==='todas'||c.cat===resgFilter;});
+  return topHTML('Resgatar','Troque moedas por desconto no comércio',avatarBtn())
+  +'<div class="v3-card" style="display:flex;align-items:center;gap:14px"><span style="font-size:38px">🪙</span><div><b style="font-size:26px">Saldo: '+fmt(total())+' moedas</b><div class="v3-note">Ganhos '+fmt(total())+' · Usados em cupons 0 · tuas moedas ficam guardadas neste aparelho</div></div></div>'
+  +'<div class="v3-chips">'+cats.map(function(c){return '<button class="v3-chip'+(resgFilter===c[0]?' on':'')+'" type="button" data-resg-filter="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'
+  +'<div class="v3-grid2">'+cards.map(function(c){
+    return '<div class="v3-tile" style="cursor:default"><span class="v3-tico">'+c.ico+'</span><b>'+c.t+'</b><span>'+c.s+'</span><span class="v3-pill">em breve</span></div>';
+  }).join('')+'</div>'
+  +'<a class="v3-cta wa" target="_blank" rel="noopener" href="'+WA+'?text='+encodeURIComponent('Oi! Quero ser parceiro do MJM Eventos e oferecer desconto por moedas 🏪')+'">Quero ser parceiro</a>'
+  +'<button class="v3-cta ghost" type="button" data-go-indicar="1">Indicar um comércio</button>'
+  +'<h2 class="v3-h2">Meus resgates</h2><div class="v3-card v3-empty"><div class="v3-eico">🎁</div><b>Nenhum resgate ainda</b><p>Quando os parceiros chegarem, teus cupons aparecem aqui.</p></div>';
+}
+function medalFamilias(){
+  var cks=st().checkins||[];
+  function conta(fn){return cks.filter(fn).length;}
+  var cidades={}; cks.forEach(function(c){cidades[c.cidade]=1;});
+  return [
+    {ico:'🎉',t:'Rolês',d:'Check-ins em eventos',n:cks.length,tiers:[1,5,15,30,60]},
+    {ico:'🆓',t:'Caçador de grátis',d:'Check-ins em rolê grátis',n:conta(function(c){return c.gratis;}),tiers:[1,3,10,25,50]},
+    {ico:'👨‍👩‍👧',t:'Em família',d:'Check-ins em família',n:conta(function(c){return (c.categorias||[]).indexOf('familia')!==-1;}),tiers:[1,3,8,20,40]},
+    {ico:'🏖️',t:'Praia e feira',d:'Check-ins em praia ou feira',n:conta(function(c){return (c.categorias||[]).indexOf('praia-feira')!==-1;}),tiers:[1,3,8,20,40]},
+    {ico:'🧭',t:'Explorador',d:'Cidades com check-in',n:Object.keys(cidades).length,tiers:[1,2,4,7,9]}
+  ];
+}
+function medalhasHTML(){
+  var nomes=['Bronze','Prata','Ouro','Platina','Diamante'];
+  var fams=medalFamilias();
+  var ganhas=0,totalM=0;
+  var html=fams.map(function(f){
+    var prox=null;
+    var tiers=f.tiers.map(function(min,i){
+      totalM++; var on=f.n>=min; if(on)ganhas++; else if(prox===null)prox=min;
+      return '<div class="v3-tier'+(on?' on':'')+'"><span class="v3-tmedal">🏅</span>'+nomes[i]+'<br>'+min+'</div>';
+    }).join('');
+    return '<div class="v3-card v3-medalrow"><b>'+f.ico+' '+f.t+'</b><div class="v3-note">'+f.d+' · '+f.n+' até agora</div><div class="v3-tiers">'+tiers+'</div>'
+    +'<div class="v3-note">'+(prox!==null?('Faltam '+(prox-f.n)+' para a próxima medalha'):'Família completa 👑')+'</div></div>';
+  }).join('');
+  return '<div class="v3-card"><b style="font-size:22px">'+ganhas+' de '+totalM+' medalhas</b><p class="v3-note">Cada check-in conta. Toque em Missões para ganhar a próxima.</p></div><div class="v3-medals">'+html+'</div>';
+}
+function renderRanking(){
+  var n=nivel();
+  var periodos=[['semana','Semana atual'],['tudo','Todo o período']];
+  return topHTML('Ranking',esc(cidadeNome()),avatarBtn())
+  +'<div class="v3-subtabs">'+periodos.map(function(p){return '<button class="v3-subtab'+(rankPeriod===p[0]?' on':'')+'" type="button" data-rank-period="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div>'
+  +'<div class="v3-card"><div class="v3-podium">'
+  +'<div class="v3-pod"><div class="v3-podava">?</div><b>Em breve</b><div class="v3-note">2º lugar</div><div class="v3-podbase" style="height:74px">2</div></div>'
+  +'<div class="v3-pod first"><div class="v3-podava">'+esc(iniciais())+'</div><b>'+esc(apelido())+'</b><div class="v3-note">'+fmt(total())+' moedas · neste aparelho</div><div class="v3-podbase" style="height:104px">1</div></div>'
+  +'<div class="v3-pod"><div class="v3-podava">?</div><b>Em breve</b><div class="v3-note">3º lugar</div><div class="v3-podbase" style="height:56px">3</div></div>'
+  +'</div><p class="v3-note" style="text-align:center">Ranking da cidade em breve, com cadastro e apelido. Por enquanto, tua posição aqui é <b>neste aparelho</b>, sem inventar ninguém.</p></div>'
+  +'<div class="v3-card" style="display:flex;gap:14px;align-items:center"><div><div class="v3-note">Sua posição</div><b style="font-size:34px">1º</b><div class="v3-note">neste aparelho</div></div>'
+  +'<div style="flex:1"><b>'+esc(apelido())+'</b><div class="v3-note">'+fmt(total())+' moedas · Nível '+(n.idx+1)+' '+esc(n.atual.nome)+'</div>'
+  +'<div class="v3-bar" style="background:rgba(4,17,55,.12)"><i style="width:'+n.pct+'%"></i></div>'
+  +'<div class="v3-note">'+(n.prox?('Faltam '+fmt(n.falta)+' moedas para '+esc(n.prox.nome)):'Nível máximo 👑')+'</div></div></div>'
+  +'<h2 class="v3-h2">Top 10 da cidade</h2><div class="v3-card v3-empty"><div class="v3-eico">📊</div><b>Em breve</b><p>Com cadastro, os 10 primeiros da cidade aparecem aqui e tua posição fica sempre visível.</p></div>'
+  +'<h2 class="v3-h2">Minhas medalhas</h2>'+medalhasHTML();
+}
+function extratoHTML(){
+  var itens=[];
+  (st().checkins||[]).forEach(function(c){itens.push({quando:c.feitoEm,motivo:'Check-in · '+c.titulo,valor:c.pontos});});
+  (st().bonusLog||[]).forEach(function(b){itens.push({quando:b.feitoEm,motivo:b.motivo||'Bônus 3/3',valor:b.valor});});
+  Object.keys(st().extras||{}).forEach(function(k){var e=st().extras[k];if(e&&e.valor)itens.push({quando:e.feitoEm,motivo:e.motivo||k,valor:e.valor});});
+  var bonusSemLog=(st().bonus||[]).length-((st().bonusLog||[]).length);
+  itens.sort(function(a,b){return String(b.quando||'').localeCompare(String(a.quando||''));});
+  if(!itens.length&&bonusSemLog<=0)return '<div class="v3-card v3-empty"><div class="v3-eico">🧾</div><b>Extrato vazio</b><p>Teu primeiro check-in aparece aqui.</p></div>';
+  var html=itens.map(function(i){
+    var d=i.quando?new Date(i.quando):null;
+    var data=d&&!isNaN(d)?d.toLocaleDateString('pt-BR'):'';
+    return '<div class="v3-menurow" style="cursor:default"><span class="v3-mico">🪙</span><div style="flex:1;min-width:0"><b>'+esc(i.motivo)+'</b><span>'+data+'</span></div><b style="color:#2364F5">+'+fmt(i.valor)+'</b></div>';
+  }).join('');
+  if(bonusSemLog>0)html+='<div class="v3-menurow" style="cursor:default"><span class="v3-mico">🪙</span><div style="flex:1"><b>Saldo anterior</b><span>bônus de edição passada</span></div><b style="color:#2364F5">+'+fmt(bonusSemLog*50)+'</b></div>';
+  return '<div class="v3-card">'+html+'</div>';
+}
+function menuRow(ico,titulo,sub,act){
+  return '<button class="v3-menurow" type="button" '+act+'><span class="v3-mico">'+ico+'</span><div style="flex:1;min-width:0"><b>'+titulo+'</b><span>'+sub+'</span></div><span class="v3-chev">›</span></button>';
+}
+function renderPerfil(){
+  var n=nivel(),r=roteiro();
+  var praiaSlug=PRAIAS[cidade()];
+  return '<div class="v3-top"><button class="v3-iconbtn" type="button" data-go="inicio" aria-label="Voltar">←</button><div style="flex:1"><h1>Meu perfil</h1><div class="v3-sub">Salvo neste aparelho, sem login</div></div></div>'
+  +'<div class="v3-card" style="text-align:center"><div class="v3-avatar" style="width:84px;height:84px;font-size:30px;margin:0 auto 10px;display:grid;place-items:center">'+esc(iniciais())+'</div>'
+  +'<b style="font-size:22px">'+esc(apelido())+'</b><div class="v3-note">Nível '+(n.idx+1)+' · '+esc(n.atual.nome)+' · '+esc(cidadeNome())+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px;text-align:center">'
+  +'<div style="flex:1"><b style="font-size:24px">'+fmt(total())+'</b><div class="v3-note">moedas 🪙</div></div>'
+  +'<div style="flex:1"><b style="font-size:24px">'+(n.idx+1)+'</b><div class="v3-note">nível</div></div>'
+  +'<div style="flex:1"><b style="font-size:24px">'+r.length+'</b><div class="v3-note">no roteiro</div></div></div>'
+  +'<div class="v3-bar" style="background:rgba(4,17,55,.12)"><i style="width:'+n.pct+'%"></i></div>'
+  +'<div class="v3-note">'+(n.prox?('Faltam '+fmt(n.falta)+' moedas para '+esc(n.prox.nome)):'Nível máximo 👑')+'</div></div>'
+  +'<div class="v3-card"><b style="font-size:17px">Apelido neste aparelho</b><p class="v3-note">Só para te cumprimentar no app. Nada sai do celular.</p>'
+  +'<input class="v3-input" id="v3Apelido" maxlength="24" value="'+esc(apelido())+'" placeholder="Teu apelido">'
+  +'<button class="v3-cta blue" type="button" data-save-apelido="1">Salvar apelido</button></div>'
+  +'<h2 class="v3-h2">Sua conta</h2><div class="v3-card">'
+  +menuRow('🏅','Minhas medalhas','Veja como ganhar a próxima','data-perfil-sec="medalhas"')
+  +menuRow('🧾','Extrato de moedas','Tudo que você ganhou e usou','data-perfil-sec="extrato"')
+  +menuRow('🎁','Meus resgates','Cupons resgatados e como usar','data-go="resgatar"')
+  +'</div><div id="v3PerfilSec"></div>'
+  +'<h2 class="v3-h2">Indique e ganhe</h2><div class="v3-card">'
+  +menuRow('🏪','Tenho uma loja','Cadastre e vire parceiro de resgates','data-go-indicar="1"')
+  +menuRow('👥','Convidar amigos','Teu código: '+esc(codigoConvite()),'data-go-indicar="1"')
+  +'</div>'
+  +'<h2 class="v3-h2">Meus lugares</h2><div class="v3-card" id="v3RoteiroBox">'
+  +(r.length?r.map(function(it){
+      return '<div class="v3-menurow" style="cursor:default"><span class="v3-mico">📌</span><div style="flex:1;min-width:0"><b>'+esc(it.title)+'</b><span>'+esc(it.eventLabel||'')+'</span></div>'
+      +'<button class="v3-heart on" type="button" data-heart="'+esc(it.title)+'" aria-label="Tirar do roteiro">❤️</button></div>';
+    }).join('')
+    :'<div class="v3-empty"><div class="v3-eico">🤍</div><b>Teu roteiro está vazio</b><p>Toque no coração de um rolê para guardar aqui.</p><button class="v3-cta" type="button" data-go="explorar">Ver todos os rolês</button></div>')
+  +menuRow('🏖️','Minhas praias',praiaSlug?'Praias e condição de hoje':'Sem praia nesta cidade',praiaSlug?'data-praias="1"':'data-go="explorar"')
+  +menuRow('📅','Agendar roteiro','Lembrete na agenda do celular','data-legacy="planMini"')
+  +'</div>'
+  +'<h2 class="v3-h2">Preferências e ajuda</h2><div class="v3-card">'
+  +menuRow('🌓','Aparência','Claro ou escuro','data-theme-toggle="1"')
+  +menuRow('📍','Trocar cidade',cidadeNome(),'data-city-picker="1"')
+  +menuRow('📲','Instalar o app','Na tela inicial do celular','data-legacy="installMini"')
+  +menuRow('💚','Apoiar o projeto','Ajude o painel a continuar','data-legacy="apoiarMini"')
+  +menuRow('🔎','Fontes da programação','De onde vêm os eventos','data-legacy="fontesMini"')
+  +menuRow('➕','Cadastrar evento','Ou pedir tua cidade','data-cadastro="1"')
+  +'<a class="v3-menurow" style="text-decoration:none" target="_blank" rel="noopener" href="'+WA+'?text='+encodeURIComponent('Oi! Preciso de ajuda com o MJM Eventos 🙏')+'"><span class="v3-mico">💬</span><div style="flex:1"><b>Falar com a MJM</b><span>Suporte no WhatsApp</span></div><span class="v3-chev">›</span></a>'
+  +menuRow('ℹ️','Sobre o MJM Eventos','Versão app v3 · Termos e privacidade','data-sobre="1"')
+  +'</div><p class="v3-note" id="v3Counter2" style="text-align:center"></p>';
+}
+var RENDER={inicio:renderInicio,explorar:renderExplorar,missoes:renderMissoes,resgatar:renderResgatar,ranking:renderRanking,perfil:renderPerfil};
+function renderNav(){
+  document.getElementById('v3Nav').innerHTML=TABS.map(function(t){
+    var badge=t.id==='missoes'?'<span class="v3-badge">'+API.progresso(cidade())+'/3</span>':'';
+    return '<button class="v3-tab'+(tab===t.id?' on':'')+'" type="button" data-tab="'+t.id+'" aria-label="'+t.rot+'">'+badge+'<span class="v3-nico">'+t.ico+'</span>'+t.rot+'</button>';
+  }).join('');
+}
+function renderAll(keepScroll){
+  var main=document.getElementById('v3Main');
+  var old=main.querySelector('.v3-screen.on');
+  var scroll=old?old.scrollTop:0;
+  main.innerHTML=Object.keys(RENDER).map(function(id){
+    return '<section class="v3-screen'+(id===tab?' on':'')+'" id="v3Screen-'+id+'">'+(id===tab?RENDER[id]():'')+'</section>';
+  }).join('');
+  if(keepScroll){var s=main.querySelector('.v3-screen.on');if(s)s.scrollTop=scroll;}
+  renderNav();
+  syncCounter(); syncWeather();
+  var ini=document.getElementById('v3IniSearch');
+  if(ini)ini.addEventListener('input',function(){iniQuery=ini.value;});
+  if(ini)ini.addEventListener('keydown',function(e){if(e.key==='Enter'){expQuery=iniQuery;go('explorar');}});
+  var exp=document.getElementById('v3ExpSearch');
+  if(exp)exp.addEventListener('input',function(){
+    expQuery=exp.value;
+    var pos=exp.selectionStart;
+    renderAll(true);
+    var n=document.getElementById('v3ExpSearch');
+    if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}
+  });
+}
+function syncCounter(){
+  var el=document.getElementById('visitStats');
+  var txt=el?el.textContent.trim():'';
+  ['v3Counter','v3Counter2'].forEach(function(id){var c=document.getElementById(id);if(c&&txt)c.textContent=txt;});
+}
+function syncWeather(){
+  var w=document.getElementById('v3Weather');
+  if(!w)return;
+  var label=document.getElementById('weatherCityLabel');
+  var pill=document.querySelector('#heroPillDate');
+  var temp='';
+  var t=document.getElementById('heroTemp')||document.querySelector('.hero-temp');
+  if(t)temp=t.textContent.trim();
+  if(label&&label.textContent.trim())w.textContent=label.textContent.trim()+(temp?' · '+temp:'');
+}
+function go(id){
+  if(id==='perfil-roteiro'){tab='perfil';location.hash='#/perfil';renderAll();setTimeout(function(){var b=document.getElementById('v3RoteiroBox');if(b)b.scrollIntoView({behavior:'smooth'});},60);return;}
+  if(!RENDER[id])id='inicio';
+  tab=id;
+  if(location.hash!=='#/'+id)location.hash='#/'+id;
+  renderAll();
+}
+function openSheet(html){
+  document.getElementById('v3Sheet').innerHTML='<div class="v3-grab"></div><button class="v3-x" type="button" data-sheet-close="1" aria-label="Fechar">×</button>'+html;
+  document.getElementById('v3SheetWrap').classList.add('open');
+  document.getElementById('v3Sheet').scrollTop=0;
+}
+function closeSheet(){document.getElementById('v3SheetWrap').classList.remove('open');}
+function tagLimpa(tags){
+  var txt=Array.isArray(tags)?tags.join(' '):String(tags||'');
+  var partes=txt.replace(/Destaque/g,' ').replace(/([a-zà-ÿ])([A-ZÀ-Þ])/g,'$1 $2').split(/\s+/).filter(Boolean);
+  var vistos={},out=[];
+  partes.forEach(function(p){if(!vistos[p]){vistos[p]=1;out.push(p);}});
+  return out.slice(0,3).join(' · ')||'Rolê';
+}
+function openEvento(titulo){
+  var inf=info(titulo);
+  var maps=inf.lat&&inf.lng?('https://www.google.com/maps/dir/?api=1&destination='+inf.lat+','+inf.lng)
+    :('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(titulo+' '+cidadeNome()));
+  var acao;
+  if(inf.feito)acao='<button class="v3-cta" type="button" disabled>✓ Check-in feito · +'+inf.pontos+' 🪙</button>';
+  else if(inf.ativaDia)acao='<button class="v3-cta" type="button" data-checkin="'+esc(titulo)+'">Eu fui · +'+inf.pontos+' 🪙</button>';
+  else if(jaVisitou(titulo))acao='<button class="v3-cta" type="button" disabled>✓ Já visitei · +30 🪙</button>';
+  else acao='<button class="v3-cta" type="button" data-visitou="'+esc(titulo)+'">Já visitei · +30 🪙</button><p class="v3-note" style="text-align:center">Check-in “Eu fui” vale durante o rolê e paga mais.</p>';
+  openSheet(
+    (inf.img?'<img class="v3-heroimg" src="'+inf.img+'" alt="">':'')
+    +'<div style="margin-top:12px"><span class="v3-pill">'+esc(tagLimpa(inf.tags))+'</span>'
+    +(inf.price?' <span class="v3-price'+(inf.gratis?' free':'')+'">'+esc(inf.price)+'</span>':'')+'</div>'
+    +'<h2>'+esc(titulo)+'</h2>'
+    +(inf.desc?'<p style="line-height:1.6;font-size:16px">'+esc(inf.desc)+'</p>':'')
+    +'<div class="v3-meta"><span>🕐 '+esc(inf.meta||dataEdicao())+'</span>'
+    +(inf.distTxt?'<span>📍 '+esc(inf.distTxt)+'</span>':'')
+    +'<span>🏙️ '+esc(cidadeNome())+'</span></div>'
+    +'<div style="display:flex;gap:10px"><button class="v3-cta ghost" style="flex:1" type="button" data-heart="'+esc(titulo)+'">'+(noRoteiro(titulo)?'❤️ No meu roteiro':'🤍 Minha lista')+'</button>'
+    +'<a class="v3-cta blue" style="flex:1" target="_blank" rel="noopener" href="'+maps+'">🧭 Como chegar</a></div>'
+    +acao
+    +(inf.link?'<a class="v3-cta ghost" target="_blank" rel="noopener" href="'+esc(inf.link)+'">Ver fonte / ingressos ↗</a>':'')
+    +'<a class="v3-cta wa" target="_blank" rel="noopener" data-share-bonus="1" href="https://wa.me/?text='+encodeURIComponent('🎉 '+titulo+' — '+inf.meta+' · Vê no MJM Eventos: https://mjm-eventos.vercel.app/?utm_source=whatsapp')+'">💬 Mandar pra galera</a>'
+  );
+}
+function openCidade(){
+  var cidades=Object.keys(API.cidades);
+  openSheet('<h2>Trocar cidade</h2><p class="v3-note">A agenda, as missões e os destaques acompanham a cidade.</p>'
+  +cidades.map(function(id){
+    return '<button class="v3-menurow" type="button" data-set-city="'+id+'"><span class="v3-mico">📍</span><div style="flex:1"><b>'+esc(API.cidades[id])+'</b><span>'+(id===cidade()?'Cidade atual':'Ver rolês daqui')+'</span></div>'+(id===cidade()?'<span class="v3-pill lime">atual</span>':'<span class="v3-chev">›</span>')+'</button>';
+  }).join(''));
+}
+function setCidade(id){
+  closeSheet(); expQuery=''; iniQuery=''; expFilter='todos';
+  if(id===cidade()){renderAll();return;}
+  if(id==='grande-florianopolis'){
+    var input=document.getElementById('locSearchInput'),form=document.getElementById('locSearchForm');
+    if(input&&form){input.value='Florianópolis — SC';form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));}
+  }else{
+    var mini=document.querySelector('.mini[data-city="'+id+'"]');
+    if(mini)mini.click();
+  }
+  setTimeout(function(){renderAll();},700);
+  setTimeout(function(){renderAll(true);},1600);
+}
+function toggleHeart(titulo){
+  var c=cardEl(titulo);
+  var btn=c?c.querySelector('.btn-add'):null;
+  if(btn){btn.click();setTimeout(function(){renderAll(true);},850);}
+  else toast('📌 Meu roteiro','Abre o rolê na agenda para salvar.');
+}
+function doCheckin(titulo){
+  if(API.checkinPorTitulo(titulo)){toast('🏆 Check-in feito','Moedas guardadas neste aparelho.');}
+  else toast('📍 Check-in','Vale durante o rolê, no horário do evento.');
+  closeSheet(); renderAll(true);
+}
+function doVisitou(titulo){
+  var s=st(),k=visitouKey(titulo);
+  if(s.extras&&s.extras[k]){toast('👋 Já visitei','Esse lugar já foi marcado.');return;}
+  if(info(titulo).feito){toast('👋 Já visitei','Tu já fez check-in neste rolê.');return;}
+  s.extras[k]={valor:30,motivo:'Já visitei · '+titulo,feitoEm:new Date().toISOString()};
+  API.salvar(); API.render();
+  toast('+30 moedas 🪙','Marcado como já visitado.');
+  closeSheet(); renderAll(true);
+}
+function openCadastro(){
+  var input=document.getElementById('buscaRole');
+  var q=expQuery||iniQuery||'meu evento';
+  if(input){
+    var cards=document.querySelectorAll('.card');
+    cards.forEach(function(c){c.classList.add('hidden');});
+    input.value=q;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    setTimeout(function(){
+      cards.forEach(function(c){c.classList.remove('hidden');});
+      if(!document.getElementById('cadNome')){
+        window.open(WA+'?text='+encodeURIComponent('Oi! Quero cadastrar um evento no MJM Eventos 🙏'),'_blank');
+      }
+    },1100);
+  }else{
+    window.open(WA+'?text='+encodeURIComponent('Oi! Quero cadastrar um evento no MJM Eventos 🙏'),'_blank');
+  }
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('[data-tab],[data-go],[data-open],[data-heart],[data-checkin],[data-visitou],[data-exp-filter],[data-exp-lista],[data-explore-filter],[data-miss-sub],[data-check-filter],[data-check-more],[data-resg-filter],[data-rank-period],[data-city-picker],[data-set-city],[data-sheet-close],[data-legacy],[data-cadastro],[data-praias],[data-mapa-cidade],[data-copy],[data-shop],[data-save-apelido],[data-perfil-sec],[data-theme-toggle],[data-sobre],[data-go-indicar],[data-mission],[data-share-bonus]'):null;
+  if(!el)return;
+  if(el.hasAttribute('data-heart')){e.stopPropagation();toggleHeart(el.getAttribute('data-heart'));return;}
+  if(el.hasAttribute('data-checkin')){doCheckin(el.getAttribute('data-checkin'));return;}
+  if(el.hasAttribute('data-visitou')){doVisitou(el.getAttribute('data-visitou'));return;}
+  if(el.hasAttribute('data-share-bonus')){setTimeout(function(){try{API.bonusCompartilhar();}catch(err){}renderAll(true);},400);return;}
+  if(el.hasAttribute('data-tab')){go(el.getAttribute('data-tab'));return;}
+  if(el.hasAttribute('data-go')){go(el.getAttribute('data-go'));return;}
+  if(el.hasAttribute('data-go-indicar')){missSub='indicar';go('missoes');return;}
+  if(el.hasAttribute('data-mission')){
+    var act='';
+    if(el.hasAttribute('data-explore-filter'))act='data-explore-filter="'+el.getAttribute('data-explore-filter')+'"';
+    else if(el.hasAttribute('data-miss-sub'))act='data-miss-sub="'+el.getAttribute('data-miss-sub')+'"';
+    openSheet('<span class="v3-pill lime">'+esc(el.getAttribute('data-mission-valor'))+'</span><h2>'+esc(el.getAttribute('data-mission'))+'</h2><p style="line-height:1.65;font-size:16px">'+esc(el.getAttribute('data-mission-desc'))+'</p><button class="v3-cta" type="button" '+act+' data-sheet-close-first="1">Bora fazer</button>');
+    return;
+  }
+  if(el.hasAttribute('data-explore-filter')){expFilter=el.getAttribute('data-explore-filter');expQuery='';go('explorar');return;}
+  if(el.hasAttribute('data-exp-lista')){expLista=el.getAttribute('data-exp-lista');renderAll(true);return;}
+  if(el.hasAttribute('data-exp-filter')){expFilter=el.getAttribute('data-exp-filter');renderAll(true);return;}
+  if(el.hasAttribute('data-miss-sub')){missSub=el.getAttribute('data-miss-sub');if(tab!=='missoes')go('missoes');else renderAll();return;}
+  if(el.hasAttribute('data-check-filter')){checkFilter=el.getAttribute('data-check-filter');checkLimit=8;renderAll(true);return;}
+  if(el.hasAttribute('data-check-more')){checkLimit+=20;renderAll(true);return;}
+  if(el.hasAttribute('data-resg-filter')){resgFilter=el.getAttribute('data-resg-filter');renderAll(true);return;}
+  if(el.hasAttribute('data-rank-period')){rankPeriod=el.getAttribute('data-rank-period');renderAll(true);return;}
+  if(el.hasAttribute('data-city-picker')){openCidade();return;}
+  if(el.hasAttribute('data-set-city')){setCidade(el.getAttribute('data-set-city'));return;}
+  if(el.hasAttribute('data-sheet-close')){closeSheet();return;}
+  if(el.hasAttribute('data-legacy')){
+    var mini=document.getElementById(el.getAttribute('data-legacy'));
+    if(mini)mini.click(); else toast('MJM Eventos','Essa parte abre no painel completo.');
+    return;
+  }
+  if(el.hasAttribute('data-cadastro')){openCadastro();return;}
+  if(el.hasAttribute('data-praias')){
+    var slug=PRAIAS[cidade()]||'florianopolis';
+    window.open('/praias.html?cidade='+slug,'_blank');return;
+  }
+  if(el.hasAttribute('data-mapa-cidade')){
+    window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('eventos em '+cidadeNome()),'_blank');return;
+  }
+  if(el.hasAttribute('data-copy')){
+    var cod=el.getAttribute('data-copy');
+    if(navigator.clipboard)navigator.clipboard.writeText(cod);
+    toast('👥 Código copiado',cod);return;
+  }
+  if(el.hasAttribute('data-shop')){
+    var nome=(document.getElementById('v3ShopName')||{}).value||'';
+    nome=nome.trim();
+    if(!nome){toast('🏪 Indicar comércio','Escreve o nome da loja primeiro.');return;}
+    var dono=((document.getElementById('v3ShopOwner')||{}).value||'').trim();
+    var whats=((document.getElementById('v3ShopWhats')||{}).value||'').trim();
+    var insta=((document.getElementById('v3ShopInsta')||{}).value||'').trim();
+    var s=st(); if(!Array.isArray(s.indicacoes))s.indicacoes=[];
+    s.indicacoes.push({loja:nome,quando:new Date().toISOString()}); API.salvar();
+    var dados='Loja: '+nome+(dono?'\nResponsável: '+dono:'')+(whats?'\nWhatsApp: '+whats:'')+(insta?'\nInstagram: '+insta:'');
+    var msg=el.getAttribute('data-shop')==='loja'
+      ?'Oi, '+nome+'! Conhece o MJM Eventos? 🎉 Teu comércio pode virar parceiro e receber clientes com desconto por moedas. Fala com a MJM: '+WA
+      :'Oi! Quero indicar um comércio parceiro pro MJM Eventos 🏪\n'+dados;
+    window.open(el.getAttribute('data-shop')==='loja'?('https://wa.me/?text='+encodeURIComponent(msg)):(WA+'?text='+encodeURIComponent(msg)),'_blank');
+    renderAll(true);return;
+  }
+  if(el.hasAttribute('data-save-apelido')){
+    var ap=((document.getElementById('v3Apelido')||{}).value||'').trim();
+    if(ap){var p=perfil();p.apelido=ap;savePerfil(p);}
+    toast('👋 Perfil salvo','Apelido guardado neste aparelho.');
+    renderAll(true);return;
+  }
+  if(el.hasAttribute('data-perfil-sec')){
+    var sec=document.getElementById('v3PerfilSec');
+    if(sec)sec.innerHTML=el.getAttribute('data-perfil-sec')==='medalhas'
+      ?'<h2 class="v3-h2">Minhas medalhas</h2>'+medalhasHTML()
+      :'<h2 class="v3-h2">Extrato de moedas</h2>'+extratoHTML();
+    if(sec)sec.scrollIntoView({behavior:'smooth'});return;
+  }
+  if(el.hasAttribute('data-theme-toggle')){
+    var atual=document.documentElement.getAttribute('data-theme');
+    var novo=atual==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',novo);
+    try{localStorage.setItem('mjm-theme',novo);}catch(err){}
+    renderAll(true);return;
+  }
+  if(el.hasAttribute('data-sobre')){
+    openSheet('<h2>Sobre o MJM Eventos</h2><p style="line-height:1.65">O painel do fim de semana da MJM Digital: rolês da tua cidade, missões com moedas e resgates no comércio local.</p><p class="v3-note">Moedas ficam neste aparelho e não têm valor em dinheiro. Ranking e resgates reais entram com cadastro e parceiros.</p><a class="v3-cta ghost" target="_blank" rel="noopener" href="https://www.mjm-digital.site/">Conhecer a MJM Digital</a>');
+    return;
+  }
+  if(el.hasAttribute('data-open')){openEvento(el.getAttribute('data-open'));return;}
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-sheet-close-first]'):null;
+  if(b)closeSheet();
+},true);
+document.getElementById('v3SheetWrap').addEventListener('click',function(e){if(e.target===this)closeSheet();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
+window.addEventListener('hashchange',function(){
+  var id=(location.hash||'').replace('#/','');
+  if(RENDER[id]&&id!==tab){tab=id;renderAll();}
+});
+var inicial=(location.hash||'').replace('#/','');
+if(RENDER[inicial])tab=inicial;
+renderAll();
+setTimeout(function(){renderAll(true);},1200);
+setInterval(syncCounter,4000);
+window.MJM_APP_V3={go:go,render:function(){renderAll(true);},cidade:cidade};
+})();
+</script>
+
 </body>
 </html>
